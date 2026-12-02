@@ -87,7 +87,12 @@ code{background:#222;padding:0 3px}
 <div class="fila"><b>Mostrar:</b>
 <label><input type="checkbox" class="filtro" value="dia" checked><span class="dia">pasadas de día</span></label>
 <label><input type="checkbox" class="filtro" value="noche" checked><span class="noche">pasadas de noche</span></label>
-<span style="flex:1"></span><button id="bajarCsv" title="Separado por comas y con punto decimal: para Python, R o QGIS">Descargar la tabla (CSV)</button> <button id="bajarExcel" title="Separado por punto y coma y con coma decimal: se abre en columnas en Excel con configuración de Chile">Descargar para Excel</button></div>
+</div>
+<fieldset id="descarga"><legend>Descargar los datos</legend>
+<div class="fila">Qué pasadas: <select id="queBajar"><option value="todas">Todas (33)</option><option value="dia">Solo de día</option><option value="noche">Solo de noche</option><option value="despejadas">Solo las despejadas (sin nube sobre el cráter)</option><option value="despejadas_dia">Solo las de día despejadas</option><option value="despejadas_noche">Solo las de noche despejadas</option><option value="tabla">Las que se ven ahora en la tabla</option><option value="actual">Solo la fecha seleccionada</option></select> <span id="cuantasBajar" style="color:#bbb"></span></div>
+<div class="fila" style="margin-top:6px"><button id="bajarExcel" title="Separado por punto y coma y con coma decimal: se abre en columnas en Excel con configuración de Chile">Descargar para Excel</button> <button id="bajarCsv" title="Separado por comas y con punto decimal: para Python, R o QGIS">Descargar CSV (Python, R, QGIS)</button></div>
+<div class="nota" style="font-size:13px;margin-top:6px">Se baja una fila por pasada, calculada sobre el área elegida (<span class="nomArea"></span>): fecha, de día o de noche, satélite y escena; el máximo, el promedio y cuánto supera el máximo al entorno de 10 km (lo mismo que dibuja el gráfico); el margen de error de día; el porcentaje de nube, borde, nubes altas, sombra y nieve sobre el área (de día); el gradiente con la altitud y si la noche fue probablemente nublada; y si de día la celda más caliente estaba bajo nube. No incluye las imágenes. Las pasadas con nubes se incluyen marcadas, salvo que elijas «despejadas».</div>
+</fieldset>
 
 <h2>Cada pasada, recortada al área: <span class="nomArea"></span> (haz clic para verla en el mapa)</h2>
 <div class="nota" style="margin-bottom:8px">De día se ve en <b>color real</b>: así se comprueba a simple vista si las nubes tapaban el área (contorno de color). De noche no hay luz, así que no existe imagen en color: se muestra el <b>infrarrojo de noche</b>, donde solo brilla lo que tiene calor intenso, como lava o fuego (ver <a href="#noche">«Por qué las imágenes de noche son distintas»</a>).</div>
@@ -197,6 +202,9 @@ function rasterizar(){const rs=anillos();celdas=[];fuera=0;if(!rs.length)return;
 let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;rs.forEach(r=>r.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}));
 for(let j=Math.floor(y0);j<=Math.ceil(y1);j++)for(let i=Math.floor(x0);i<=Math.ceil(x1);i++){if(!dentro(i+.5,j+.5,rs))continue;if(i<0||j<0||i>=N||j>=N){fuera++;continue}celdas.push(j*N+i)}
 if(!celdas.length&&!fuera){const c=rs[0].reduce((a,[x,y])=>[a[0]+x/rs[0].length,a[1]+y/rs[0].length],[0,0]),i=Math.floor(c[0]),j=Math.floor(c[1]);if(i>=0&&j>=0&&i<N&&j<N)celdas.push(j*N+i);else fuera++}}
+function paraBajar(){const q=$('queBajar').value,todas=ESC.map((e,i)=>i),dud=i=>nubladoDia(stats[i])||nubladaNoche(ESC[i]);
+return q==='tabla'?visibles:q==='actual'?[cur]:todas.filter(i=>(q==='todas')||(q===ESC[i].tipo)||(q==='despejadas'&&!dud(i))||(q==='despejadas_dia'&&ESC[i].tipo==='dia'&&!dud(i))||(q==='despejadas_noche'&&ESC[i].tipo==='noche'&&!dud(i)))}
+function contarBajar(){if(!stats.length)return;const n=paraBajar().length;$('cuantasBajar').textContent=`${n} ${n===1?'pasada':'pasadas'}`}
 const NOM_AREA={enviada:'polígono del cráter enviado por el equipo',lava:'zona caliente de noche, cráter y lava',manual:'área dibujada por ti'};
 function calcular(){rasterizar();document.querySelectorAll('.nomArea').forEach(x=>x.textContent=`${NOM_AREA[areaActual()]}, ${celdas.length} celdas de 30 m`);$('borrarManual').style.display=ultimaManual?'inline-block':'none';const n=celdas.length,sinN=$('sinNube').checked;
 $('infoArea').innerHTML=`El área tiene ${n} celdas de 30 × 30 m (≈ ${(n*0.09).toFixed(1)} hectáreas).`+(fuera?` <span class="aviso">${fuera} celdas del área quedan fuera de la imagen y no se usan.</span>`:'')+(n?'':' <span class="aviso">El área no tiene celdas dentro de la imagen.</span>');
@@ -207,7 +215,7 @@ const pc=b=>q?Math.round(100*c[b]/q):null;const tmax=k?mx/10:null;
 const inc=e.I&&imx>=0&&e.I[imx]!==255?e.I[imx]/10:null;
 const qmx=e.Q&&imx>=0?e.Q[imx]:255,maxNube=qmx!==255&&(qmx&17)>0;
 return{tmax,tmed:k?s/k/10:null,n:k,inc,maxNube,anom:tmax===null?null:tmax-e.fondo,nube:pc(0),cirro:pc(1),sombra:pc(2),nieve:pc(3),borde:pc(4),sat:e.Q?c[5]:null}});
-tabla();graf();ficha();galeria()}
+tabla();graf();ficha();galeria();contarBajar()}
 const ORIG={equipo:'equipo',descargada_dia:'descargada, día',descargada_noche:'descargada, noche'};
 const fc=v=>v.toFixed(1).replace('.',','),f1=v=>v===null?'':v.toFixed(1),pcT=v=>v===null?'':v+'%';
 function nubladoDia(s){return !!s.maxNube}
@@ -316,17 +324,18 @@ $('escAuto').onchange=pintar;
 document.querySelectorAll('input[name=serie]').forEach(x=>x.onchange=graf);
 $('sinNube').onchange=calcular;
 $('op').oninput=()=>capa&&capa.setOpacity(+$('op').value);
-document.querySelectorAll('.filtro').forEach(x=>x.onchange=()=>{tabla();galeria();$('sl').max=Math.max(0,visibles.length-1);if(!visibles.includes(cur)&&visibles.length)cur=visibles[0];ir(cur)});
+document.querySelectorAll('.filtro').forEach(x=>x.onchange=()=>{tabla();galeria();$('sl').max=Math.max(0,visibles.length-1);if(!visibles.includes(cur)&&visibles.length)cur=visibles[0];ir(cur);contarBajar()});
+$('queBajar').onchange=contarBajar;
 $('borrarManual').onclick=()=>{ultimaManual=null;const m=document.querySelector('input[name=area][value=manual]');m.disabled=true;ponerArea('enviada')};
 $('bajarArea').onclick=()=>bajar('area_'+areaActual()+'.geojson',JSON.stringify(dibujos.toGeoJSON()),'application/geo+json');
-function tablaExport(){const cab=[`# Nevados de Chillan, Landsat 8/9 banda 10. Area: ${areaActual()}, ${celdas.length} celdas de 30 m${fuera?`, ${fuera} celdas fuera de la imagen`:''}. Excluir celdas con nube: ${$('sinNube').checked?'si':'no'}. Datos generados el ${D.generado}.`,
+function tablaExport(){const cab=[`# Nevados de Chillan, Landsat 8/9 banda 10. Area: ${areaActual()}, ${celdas.length} celdas de 30 m${fuera?`, ${fuera} celdas fuera de la imagen`:''}. Excluir celdas con nube: ${$('sinNube').checked?'si':'no'}. Pasadas: ${$('queBajar').selectedOptions[0].text}. Datos generados el ${D.generado}.`,
 `# Area (GeoJSON): ${JSON.stringify(dibujos.toGeoJSON())}`,
 'fecha,pasada,hora_utc,satelite,origen,producto,nivel,escena,tmax_c,margen_error_c,tmed_c,celdas_con_dato,entorno_c,sobre_entorno_c,nube_pct,borde_nube_pct,cirro_pct,sombra_pct,nieve_pct,celdas_saturadas,nube_escena_pct,gradiente_altitud_c_km,noche_probablemente_nublada,dia_maximo_en_nube'];
-const filas=visibles.map(i=>{const e=ESC[i],s=stats[i],v=x=>x===null||x===undefined?'':x;return[e.fecha,e.tipo,e.hora,e.satelite,e.origen,e.producto,e.nivel,e.escena,s.tmax===null?'':s.tmax.toFixed(1),v(s.inc),s.tmed===null?'':s.tmed.toFixed(2),s.n,e.fondo,s.anom===null?'':s.anom.toFixed(1),v(s.nube),v(s.borde),v(s.cirro),v(s.sombra),v(s.nieve),v(s.sat),v(e.nube_escena),v(e.gradiente_altitud),e.tipo==='noche'?(nubladaNoche(e)?'si':'no'):'',e.tipo==='dia'?(s.maxNube?'si':'no'):'']});
+const filas=paraBajar().map(i=>{const e=ESC[i],s=stats[i],v=x=>x===null||x===undefined?'':x;return[e.fecha,e.tipo,e.hora,e.satelite,e.origen,e.producto,e.nivel,e.escena,s.tmax===null?'':s.tmax.toFixed(1),v(s.inc),s.tmed===null?'':s.tmed.toFixed(2),s.n,e.fondo,s.anom===null?'':s.anom.toFixed(1),v(s.nube),v(s.borde),v(s.cirro),v(s.sombra),v(s.nieve),v(s.sat),v(e.nube_escena),v(e.gradiente_altitud),e.tipo==='noche'?(nubladaNoche(e)?'si':'no'):'',e.tipo==='dia'?(s.maxNube?'si':'no'):'']});
 return{cab,filas}}
-$('bajarCsv').onclick=()=>{const{cab,filas}=tablaExport();bajar('chillan_landsat_'+areaActual()+'.csv',[...cab,...filas.map(f=>f.join(','))].join('\n'),'text/csv')};
+$('bajarCsv').onclick=()=>{const{cab,filas}=tablaExport();bajar('chillan_landsat_'+areaActual()+'_'+$('queBajar').value+'.csv',[...cab,...filas.map(f=>f.join(','))].join('\n'),'text/csv')};
 $('bajarExcel').onclick=()=>{const{cab,filas}=tablaExport();const c=x=>{x=String(x);return /^-?\d+\.\d+$/.test(x)?x.replace('.',','):x};
-const txt=[cab[0].replace(/^# /,''),'',cab[2].split(',').join(';'),...filas.map(f=>f.map(c).join(';'))].join('\r\n');bajar('chillan_landsat_'+areaActual()+'_excel.csv','\ufeff'+txt,'text/csv')};
+const txt=[cab[0].replace(/^# /,''),'',cab[2].split(',').join(';'),...filas.map(f=>f.map(c).join(';'))].join('\r\n');bajar('chillan_landsat_'+areaActual()+'_'+$('queBajar').value+'_excel.csv','\ufeff'+txt,'text/csv')};
 cbar();ponerArea('enviada');tabla();galeria();$('sl').max=Math.max(0,visibles.length-1);
 const ult=[...visibles].reverse().find(i=>!nubladoDia(stats[i])&&!nubladaNoche(ESC[i]));ir(ult??visibles[0])});
 </script></body></html>
