@@ -113,7 +113,7 @@ def test_tabla_del_navegador_igual_al_recalculo_python(pagina, esperado):
     n_py, py = esperado
     assert pagina.evaluate("document.querySelector('input[name=area]:checked').value") == 'enviada'
     info = pagina.inner_text('#infoArea')
-    assert f'El área tiene {n_py} celdas' in info, f'celdas: Python {n_py}, navegador {info!r}'
+    assert info.startswith(f'{n_py} celdas'), f'celdas: Python {n_py}, navegador {info!r}'
     nav = pagina.evaluate("[...document.querySelectorAll('#tb tr')].map(r => [...r.cells].map(c => c.innerText.trim()))")
     assert len(nav) == len(py), f'filas: navegador {len(nav)}, datos.json {len(py)}'
     distintas = []

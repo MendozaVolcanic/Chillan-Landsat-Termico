@@ -41,7 +41,8 @@ def test_tres_areas_cambian_la_tabla_y_el_rectangulo_crea_area_manual(pagina):
     assert pagina.is_enabled('input[name=area][value=manual]')
     assert pagina.locator('#mapa path.leaflet-interactive').count() == 1, 'el rectangulo no quedo como unica area'
     info_rect = pagina.inner_text('#infoArea')
-    assert 'El área tiene' in info_rect and ' 0 celdas' not in info_rect, info_rect
+    n_rect = int(info_rect.split(' celdas')[0].strip().split()[-1])  # «N celdas de 30 m (X ha)»
+    assert n_rect > 0, info_rect
     t_rect = _tabla(pagina)
     assert _filas_distintas(t_lava, t_rect) >= len(t_lava) // 2, 'el rectangulo casi no cambio la tabla'
     assert _filas_distintas(t_equipo, t_rect) >= len(t_equipo) // 2
