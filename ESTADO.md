@@ -1,6 +1,25 @@
 # Estado del proyecto (traspaso)
 
-## 2026-12-02, cierre de la sesión 2
+## 2026-12-02, sesión 2, segunda parte: pendientes cerrados
+
+**Verificado en el sitio publicado** (commit `1ca6849`): `python -m pytest tests -q` con `URL_VISOR` apuntando al sitio da 19 de 19, consola sin errores.
+
+**Hecho:**
+- **Noches nubladas (U20, A25).** El QA_PIXEL nocturno de USGS viene vacío (todas las celdas válidas en 0): no sirve. El criterio nuevo es el enfriamiento del terreno con la altura (DEM Copernicus GLO-30): nublada si baja menos de 5 °C por km. Las 12 noches despejadas dan entre −5,8 y −9,6, y las 11 nubladas entre −3,9 y +2,9, sin traslape. Lo confirma que en las nubladas el cráter pierde su exceso (3,2 °C o menos). Verificado por un segundo camino (`auditoria/nubes_noche/verificacion_independiente.py`, diferencia 0,04 °C/km). **El criterio viejo dejaba sin aviso 8 noches, entre ellas el 3 y el 4-nov, en pleno período activo.** Campo nuevo `gradiente_altitud` en `datos.json`, calculado por `scripts/generar_plataforma.py`. Al regenerar, solo cambió ese campo.
+- **Pruebas de regresión (A22):** `tests/`, 19 pruebas pytest con clics reales y paridad numérica contra Python. La línea base roja contra `ef7d158` falla en 13 de 19. Tardan unos 2,5 minutos.
+- U14 (botón para borrar el área dibujada), U19 (nota bajo el gráfico), U21 (botón «Descargar para Excel» con punto y coma y coma decimal; **no se abrió en Excel**), U24 (siglas explicadas donde aparecen).
+
+**Pendientes:**
+1. Hacia el 10-dic, nivel 2 del 26-nov y versión T2 del 28-nov (ver más abajo). Al regenerar, correr `python -m pytest tests -q`.
+2. SOSPECHA sin medir: una inversión térmica en una noche despejada también aplanaría el gradiente. El 4 y el 20-nov quedaron como dudosas: en la banda térmica parecen nubladas, pero la onda corta ve brillo en el cráter.
+3. Abrir el CSV «para Excel» en un Excel real con configuración chilena.
+
+**Lecciones:**
+- Un umbral de temperatura absoluta para detectar nubes confunde «noche fría» con «nube». La física del terreno (gradiente con la altitud) separó las noches sin traslape.
+- El instrumento del auditor tenía un sesgo: `dif` daba 1,0 si las capturas difieren en 2 px de alto. Lo detectó quien escribió las pruebas. Cualquier diferencia de imágenes tiene que comparar la zona común.
+- Antes de commitear salidas de herramientas, buscar rutas locales (`git grep nmend HEAD` tiene que dar vacío; el repo es público).
+
+## 2026-12-02, cierre de la sesión 2 (primera parte, histórico)
 
 **Verificado en el sitio publicado** (commit `6b670a4`, Pages "built", pruebas Playwright con clics reales contra la URL pública, consola sin errores).
 
