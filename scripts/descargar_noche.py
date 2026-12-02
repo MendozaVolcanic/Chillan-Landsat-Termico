@@ -5,9 +5,8 @@ Por que de noche: sin sol, las laderas no se calientan y lo que queda caliente e
 calor propio del volcan; el contraste del crater es mas limpio.
 De noche USGS solo procesa nivel 1 (sin producto de temperatura de superficie),
 asi que la banda 10 se convierte a temperatura de BRILLO: L = ML*DN + AL ;
-T = K2 / ln(K1/L + 1). USGS no entrega el MTL nocturno como archivo suelto; los
-coeficientes de banda 10 son constantes del sensor y se verificaron identicos en
-los 10 MTL diurnos (4 de L8, 6 de L9), asi que el generador los toma de ahi. No corrige atmosfera ni emisividad,
+T = K2 / ln(K1/L + 1). Este script baja solo la banda 10; el MTL de cada escena
+lo baja scripts/descargar_mtl_noche.py. No corrige atmosfera ni emisividad,
 por eso no es directamente comparable con la temperatura diurna L2.
 
 Usa el cliente M2M y el token del propio Landsat-v1 (.env), nunca contrasena.

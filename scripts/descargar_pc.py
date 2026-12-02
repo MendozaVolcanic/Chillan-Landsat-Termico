@@ -19,7 +19,7 @@ from rasterio.windows import from_bounds
 
 STAC = "https://planetarycomputer.microsoft.com/api/stac/v1/search"
 TOKEN = "https://planetarycomputer.microsoft.com/api/sas/v1/token/landsat-c2-l2"
-BANDAS = ["lwir11", "qa_pixel", "qa_radsat", "blue", "green", "red", "nir08", "swir16", "swir22"]
+BANDAS = ["lwir11", "qa", "qa_pixel", "qa_radsat", "blue", "green", "red", "nir08", "swir16", "swir22"]
 MEDIA_VENTANA_M = 10_000
 
 
@@ -34,12 +34,13 @@ def main(shp: Path, salida: Path, desde: str, hasta: str) -> None:
     sas = json.load(u.urlopen(TOKEN, timeout=30))["token"]
     for it in items:
         dest = salida / it["id"]
-        if (dest / "listo").exists():
-            continue
         dest.mkdir(parents=True, exist_ok=True)
-        mtl = u.urlopen(it["assets"]["mtl.txt"]["href"] + "?" + sas, timeout=60).read()
-        (dest / "MTL.txt").write_bytes(mtl)
+        if not (dest / "MTL.txt").exists():
+            mtl = u.urlopen(it["assets"]["mtl.txt"]["href"] + "?" + sas, timeout=60).read()
+            (dest / "MTL.txt").write_bytes(mtl)
         for b in BANDAS:
+            if (dest / f"{b}.tif").exists():
+                continue  # permite agregar bandas sin rebajar lo que ya esta
             with rasterio.open(it["assets"][b]["href"] + "?" + sas) as src:
                 c = area.to_crs(src.crs).geometry.union_all().centroid
                 win = from_bounds(c.x - MEDIA_VENTANA_M, c.y - MEDIA_VENTANA_M,

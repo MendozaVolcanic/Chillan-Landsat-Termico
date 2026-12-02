@@ -1,21 +1,21 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nevados de Chillán: térmico Landsat, septiembre a diciembre 2026</title>
+<title>Nevados de Chillán: térmico Landsat, septiembre a noviembre 2026</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="stylesheet" href="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/leaflet-draw@1.0.4/dist/leaflet.draw.js"></script>
 <style>
 html,body{margin:0;height:100%;font-family:system-ui,Segoe UI,sans-serif;background:#111;color:#e8e8e8;font-size:13px}
-#arriba{display:flex;height:62vh;min-height:420px}
+#arriba{display:flex;height:62vh;min-height:440px}
 #mapa{flex:1}
-#panel{width:380px;overflow:auto;padding:10px 14px;background:#1b1b1b;box-sizing:border-box}
+#panel{width:390px;overflow:auto;padding:10px 14px;background:#1b1b1b;box-sizing:border-box}
 #abajo{padding:10px 16px}
-h1{font-size:16px;margin:0 0 4px}h2{font-size:14px;margin:14px 0 6px}
+h1{font-size:16px;margin:0 0 4px}h2{font-size:15px;margin:18px 0 6px;color:#fff}
 fieldset{border:1px solid #333;margin:8px 0;padding:6px 8px}legend{color:#aaa}
 label{display:inline-block;margin:2px 8px 2px 0}
 input[type=range]{width:100%}
-.fila{display:flex;gap:6px;align-items:center}
+.fila{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 input[type=number]{width:58px;background:#222;color:#eee;border:1px solid #444}
 button{background:#2d2d2d;color:#eee;border:1px solid #555;padding:3px 9px;cursor:pointer;margin:2px 0}
 button:hover{background:#3a3a3a}
@@ -24,29 +24,30 @@ button:hover{background:#3a3a3a}
 .equipo{background:#1f4e79}.descargada_dia{background:#7a4b00}.descargada_noche{background:#4b2a7a}
 .dia{color:#ffb347}.noche{color:#8ab4ff}
 table{border-collapse:collapse;width:100%}
-td,th{border-bottom:1px solid #2c2c2c;padding:4px 6px;text-align:right}
-th{position:sticky;top:0;background:#1b1b1b;color:#bbb;font-weight:600}
+td,th{border-bottom:1px solid #2c2c2c;padding:4px 5px;text-align:right;white-space:nowrap}
+th{position:sticky;top:0;background:#1b1b1b;color:#bbb;font-weight:600;font-size:12px}
 td:nth-child(-n+4),th:nth-child(-n+4){text-align:left}
 tbody tr{cursor:pointer}tbody tr:hover{background:#222}tr.sel{background:#2a2a48!important}
-.barra{display:inline-block;height:9px;background:#9aa;vertical-align:middle;margin-right:4px}
+.barra{display:inline-block;height:9px;vertical-align:middle;margin-right:4px}
 #lectura{font-family:monospace;min-height:15px;margin-top:4px}
-canvas#graf{width:100%;height:220px;background:#151515}
-.nota{color:#9a9a9a;font-size:12px;line-height:1.5;max-width:1100px}
-#tablaWrap{max-height:420px;overflow:auto}
+canvas.g{width:100%;background:#151515;display:block}
+.nota{color:#a5a5a5;font-size:12.5px;line-height:1.55;max-width:1150px}
+#tablaWrap{max-height:440px;overflow:auto}
+code{background:#222;padding:0 3px}
 </style></head><body>
 <div id="arriba"><div id="mapa"></div>
 <div id="panel">
 <h1>Nevados de Chillán: Landsat 8/9 térmico</h1>
 <div id="resumen" class="nota"></div>
-<div class="fila"><button id="prev">◀</button><input type="range" id="sl" min="0"><button id="next">▶</button></div>
+<div class="fila"><button id="prev">◀</button><input type="range" id="sl" min="0" style="flex:1"><button id="next">▶</button></div>
 <div id="ficha"></div>
 <fieldset><legend>Imagen sobre el mapa</legend>
 <label><input type="radio" name="capa" value="temp" checked>Temperatura (banda 10)</label>
 <label><input type="radio" name="capa" value="swir">Falso color SWIR</label>
 <label><input type="radio" name="capa" value="rgb">Color natural</label>
 <label><input type="radio" name="capa" value="nada">Ninguna</label><br>
-<label><input type="checkbox" id="verNube">Máscara de nubes del QA (rojo nube, celeste cirro, gris sombra)</label>
-<div class="fila">Opacidad <input type="range" id="op" min="0" max="1" step="0.05" value="0.85"></div>
+<label><input type="checkbox" id="verNube">Máscara del QA: rojo nube, naranjo borde de nube, celeste cirro, gris sombra, magenta SWIR saturado</label>
+<div class="fila">Opacidad <input type="range" id="op" min="0" max="1" step="0.05" value="0.85" style="flex:1"></div>
 <div class="fila">Escala mín <input type="number" id="tmin" value="-20"> máx <input type="number" id="tmax" value="60"> °C</div>
 <canvas id="cbar" width="340" height="10" style="width:100%"></canvas>
 <div id="lectura">Pasa el mouse por el mapa</div>
@@ -56,7 +57,8 @@ canvas#graf{width:100%;height:220px;background:#151515}
 <label><input type="radio" name="area" value="lava">Zona de lava: anomalía térmica nocturna</label><br>
 <label><input type="radio" name="area" value="manual" disabled>Selección manual (dibuja en el mapa)</label>
 <div class="nota">Para una selección manual, usa los botones del mapa (arriba a la izquierda): polígono o rectángulo. La tabla y los gráficos se recalculan para todas las fechas.</div>
-<button id="bajarArea">Descargar área (GeoJSON)</button>
+<label><input type="checkbox" id="sinNube">Excluir de T máx y T media las celdas que el QA marca como nube o borde de nube</label>
+<div><button id="bajarArea">Descargar área (GeoJSON)</button></div>
 <div id="infoArea"></div>
 </fieldset>
 </div></div>
@@ -64,59 +66,65 @@ canvas#graf{width:100%;height:220px;background:#151515}
 <div class="fila"><b>Mostrar:</b>
 <label><input type="checkbox" class="filtro" value="dia" checked><span class="dia">diurnas</span></label>
 <label><input type="checkbox" class="filtro" value="noche" checked><span class="noche">nocturnas</span></label>
+<b style="margin-left:14px">Gráfico:</b>
+<label><input type="radio" name="serie" value="tmax" checked>T máx en el área</label>
+<label><input type="radio" name="serie" value="anom">Anomalía: T máx menos el fondo de la ventana</label>
 <span style="flex:1"></span><button id="bajarCsv">Descargar tabla (CSV)</button></div>
-<canvas id="graf" width="1400" height="220"></canvas>
-<canvas id="grafNube" width="1400" height="150" style="width:100%;height:150px;background:#151515;margin-top:4px"></canvas>
-<div id="tablaWrap"><table><thead><tr><th>Fecha</th><th>Pasada</th><th>Origen</th><th>Producto</th><th>T máx °C</th><th>T media °C</th><th>Nube en área</th><th>Cirro</th><th>Sombra*</th><th>Nieve</th><th>Nube escena</th></tr></thead><tbody id="tb"></tbody></table></div>
+<canvas id="graf" class="g" width="1400" height="230" style="height:230px"></canvas>
+<canvas id="grafNube" class="g" width="1400" height="150" style="height:150px;margin-top:4px"></canvas>
+<div id="tablaWrap"><table><thead><tr><th>Fecha</th><th>Pasada</th><th>Origen</th><th>Producto, nivel</th><th>T máx °C</th><th>± K</th><th>T media °C</th><th>Fondo °C</th><th>Anomalía °C</th><th>Nube</th><th>Borde</th><th>Cirro</th><th>Sombra*</th><th>Nieve</th><th>SWIR sat.</th><th>Nube escena</th></tr></thead><tbody id="tb"></tbody></table></div>
 <div class="nota">
 <h2>Cómo leer esto</h2>
-<p><b>Origen de cada escena.</b> <span class="chip equipo">equipo</span> las 8 diurnas que el equipo había reunido en OneDrive (23-sep a 18-nov). <span class="chip descargada_dia">descargada, diurna</span> las dos diurnas que faltaban y que estaban casi despejadas (7 y 15-sep), bajadas de Microsoft Planetary Computer. <span class="chip descargada_noche">descargada, nocturna</span> las pasadas de noche, bajadas de USGS. Se revisó el catálogo USGS completo: no hay más pasadas Landsat 8/9 sobre el volcán en el período. La diurna del 26-nov no aparece en el catálogo.</p>
-<p><b>Día y noche no se comparan en valor absoluto.</b> De día el producto es temperatura de superficie (nivel 2, con corrección de atmósfera y emisividad), y el sol calienta las laderas. De noche solo existe nivel 1, así que se muestra temperatura de brillo sin corregir. Sirve para ver el foco y su forma, que sin sol resaltan más; el valor en grados queda algo por debajo del real. Las nocturnas son de procesamiento sistemático (L1GT), con una ubicación menos precisa que las diurnas: pueden correrse algunas decenas de metros.</p>
-<p><b>Nubosidad en el área.</b> Se calcula sobre el área dibujada, no sobre la escena completa, con la máscara QA_PIXEL de USGS. Separa nube, cirro y sombra porque significan cosas distintas aquí. *La <b>sombra</b> no indica nube: el algoritmo confunde lava y roca oscura con sombra de nube (76 % del área el 25-oct, con cielo despejado). Para saber si una fecha sirve, la columna que importa es <b>nube</b>. De noche USGS no entrega máscara de nubes: una nocturna nublada se reconoce porque la imagen queda uniforme y muy fría, sin el foco ni los rasgos del terreno.</p>
-<p><b>Resolución.</b> El sensor térmico tiene píxel nativo de 100 m (USGS lo entrega a 30 m). Un foco más chico se mezcla con el entorno frío y se ve más tibio de lo que es. El falso color SWIR (bandas 7-6-5, 30 m) detecta lo incandescente: brilla rojo o amarillo, mientras la nieve sale azul.</p>
-<p><b>Zona de lava.</b> Son las celdas que, de noche, superan en más de 15 °C a la mediana de la ventana de 10 km en al menos 2 noches. Se usa la noche porque, sin sol, una celda solo queda mucho más caliente que su entorno si tiene calor propio. Restar la mediana de cada noche quita el fondo frío, que cambia de una noche a otra. Exigir 2 noches descarta un valor aislado. Control: en las 9 noches de septiembre y comienzos de octubre el criterio da 0 celdas; en las noches activas da entre 120 y 228. El contorno sale más ancho que la lava real, porque el píxel térmico nativo es de 100 m. Es la zona térmicamente anómala (cráter más flujo), no un mapeo del borde de la lava.</p>
+<p><b>Origen de cada escena.</b> <span class="chip equipo">equipo</span> las 8 diurnas que el equipo había reunido en OneDrive (23-sep a 18-nov). <span class="chip descargada_dia">descargada, diurna</span> las dos diurnas que faltaban y que estaban casi despejadas (7 y 15-sep), bajadas de Microsoft Planetary Computer. <span class="chip descargada_noche">descargada, nocturna</span> las 23 pasadas de noche, bajadas de USGS. Se revisó el catálogo de USGS el 2-dic-2026: no hay más pasadas Landsat 8/9 sobre el cráter en el período. La pasada diurna esperada para el 26-nov no aparecía en el catálogo ese día; puede publicarse después.</p>
+<p><b>Columnas de la tabla.</b> <b>T máx</b> y <b>T media</b>: de las celdas del área. <b>± K</b>: incertidumbre que USGS asigna a la temperatura diurna en la celda más caliente (banda ST_QA). <b>Fondo</b>: mediana de toda la ventana de 10 km. <b>Anomalía</b>: T máx menos el fondo; es la mejor forma de comparar fechas, porque descuenta lo frío o tibio que estuvo ese día. <b>Nube</b>, <b>borde</b>, <b>cirro</b>, <b>sombra</b> y <b>nieve</b>: porcentaje de las celdas del área que la máscara QA_PIXEL marca así. <b>SWIR sat.</b>: celdas del área donde las bandas 6 o 7 llegaron al tope del sensor (indicio de material muy caliente). <b>Nube escena</b>: lo que USGS informa para la escena completa, solo como referencia.</p>
+<p><b>Día y noche no se comparan en grados.</b> De día el producto es temperatura de superficie (nivel 2, con corrección de atmósfera y emisividad) y el sol calienta las laderas. De noche solo existe nivel 1, así que se muestra temperatura de brillo sin corregir, algo por debajo de la real. La noche sirve para ver el foco y su forma, que sin sol resaltan más. Las nocturnas son de procesamiento sistemático (L1GT), con una ubicación menos precisa: pueden correrse algunas decenas de metros. La del 28-nov es de nivel RT (tiempo real, provisional): USGS la reemplazará por la versión definitiva.</p>
+<p><b>Nubosidad en el área.</b> Se calcula sobre el área elegida, no sobre la escena completa. Una fecha sirve para el cráter si <b>nube</b> y <b>borde</b> son bajos. El <b>borde</b> es la franja que USGS agrega alrededor de cada nube por precaución; a veces es nube delgada. *La <b>sombra</b> no indica nube: el algoritmo confunde lava y roca oscura con sombra de nube (más de tres cuartos del cráter el 25-oct, con cielo despejado). De noche no se usa máscara: una nocturna nublada se reconoce porque el fondo queda muy frío (bajo −25 °C) y la anomalía cae a casi cero.</p>
+<p><b>Zona de lava.</b> Son las celdas que, de noche, superan en más de 15 °C a la mediana de la ventana en al menos 2 noches. Se usa la noche porque, sin sol, una celda solo queda mucho más caliente que su entorno si tiene calor propio. Restar la mediana de cada noche quita el fondo, que cambia de una noche a otra. Exigir 2 noches descarta un valor aislado. Control: en las 9 noches entre el 1-sep y el 3-oct el criterio da 0 celdas; en las noches activas da entre 120 y 228. El contorno sale más ancho que la lava real, porque el píxel térmico nativo es de 100 m. Es la zona térmicamente anómala (cráter más flujo), no un mapeo del borde de la lava.</p>
 
 <h2>Cómo se genera el cálculo, paso a paso</h2>
 <ol>
-<li><b>Datos de origen.</b> Producto oficial de USGS, Landsat Collection 2. De día: nivel 2 (path 233, row 085, pasada de las 14:34 UTC). De noche: nivel 1 (paths 119 y 120, alrededor de las 03:20 UTC). Solo se lee una ventana de 10 km alrededor del cráter.</li>
-<li><b>Temperatura de día.</b> El valor guardado (DN) se convierte con <code>T [K] = DN × 0,00341802 + 149,0</code>, coeficientes que trae el metadato (MTL) de cada escena y que USGS publica para este producto. Resta 273,15 para °C. Este producto ya está corregido por atmósfera y emisividad de la superficie (Malakar y otros, 2018).</li>
-<li><b>Temperatura de noche.</b> USGS no produce nivel 2 de noche. Primero se pasa el DN a radiancia, <code>L = ML × DN + AL</code>. Después, la radiancia se pasa a temperatura de brillo, <code>T = K2 / ln(K1 / L + 1)</code>, la fórmula que publica USGS para el nivel 1. ML, AL, K1 y K2 son constantes de cada sensor. Se leyeron de los 10 metadatos diurnos y son idénticas en todos (Landsat 8: ML 3,342×10⁻⁴, AL 0,1, K1 774,8853, K2 1321,0789; Landsat 9: ML 3,8×10⁻⁴, AL 0,1, K1 799,0284, K2 1329,2405). Sin corrección atmosférica, el valor queda por debajo de la temperatura real.</li>
-<li><b>Grilla común.</b> Todas las fechas se reproyectan, con vecino más cercano (sin promediar píxeles), a una misma grilla de 30 m en proyección web Mercator. Así, una misma celda es el mismo lugar en todas las fechas, y el área elegida se evalúa sobre las mismas celdas en todas.</li>
-<li><b>Estadísticas del área.</b> El área se convierte en celdas de la grilla. Para cada fecha se calcula la temperatura máxima y la media de las celdas con dato, y el porcentaje de celdas que la máscara QA_PIXEL marca como nube (bit 3), cirro (bit 2), sombra (bit 4) y nieve (bit 5). Los bits corresponden a la definición oficial que viene en el catálogo del producto.</li>
+<li><b>Datos de origen.</b> Producto oficial de USGS, Landsat Collection 2. De día: nivel 2 (path 233, row 085, pasada de las 14:34 UTC). De noche: nivel 1 (paths 119 y 120, entre 03:18 y 03:25 UTC). Solo se lee una ventana de 10 km alrededor del cráter.</li>
+<li><b>Temperatura de día.</b> El valor guardado (DN) se convierte con <code>T [K] = DN × 0,00341802 + 149,0</code>, coeficientes del metadato (MTL) de cada escena, iguales a los que USGS publica para este producto. Resta 273,15 para °C. Este producto ya está corregido por atmósfera y emisividad (Malakar y otros, 2018). USGS entrega además su incertidumbre en kelvin (banda ST_QA), que la tabla muestra.</li>
+<li><b>Temperatura de noche.</b> USGS no produce nivel 2 de noche. Primero se pasa el DN a radiancia, <code>L = ML × DN + AL</code>. Después, la radiancia se pasa a temperatura de brillo, <code>T = K2 / ln(K1 / L + 1)</code>, la fórmula que publica USGS para el nivel 1. ML, AL, K1 y K2 se leen del MTL de cada escena nocturna (Landsat 8: ML 3,342×10⁻⁴, AL 0,1, K1 774,8853, K2 1321,0789; Landsat 9: ML 3,8×10⁻⁴, AL 0,1, K1 799,0284, K2 1329,2405, iguales en las 35 escenas bajadas).</li>
+<li><b>Grilla común.</b> Todas las fechas se reproyectan, con vecino más cercano (sin promediar píxeles), a una misma grilla de 333 × 333 celdas de 30 m en proyección web Mercator. Una misma celda es el mismo lugar en todas las fechas.</li>
+<li><b>Celdas del área.</b> Una celda pertenece al área si su centro cae dentro del polígono (o rectángulo). Si parte del área queda fuera de la imagen, el visor lo avisa y solo usa las celdas de adentro.</li>
+<li><b>Estadísticas.</b> Para cada fecha: temperatura máxima y media de las celdas con dato (opcionalmente sin las celdas con nube), y porcentaje de celdas con cada bit de QA_PIXEL: nube (bit 3), borde de nube o nube dilatada (bit 1), cirro (bit 2), sombra (bit 4) y nieve (bit 5). La definición de los bits es la oficial del catálogo del producto.</li>
 </ol>
 
 <h2>Por qué el resultado es confiable: controles hechos</h2>
 <ul>
-<li><b>Contra un producto independiente.</b> La temperatura diurna del 18-nov coincide exactamente con <code>NChillan_LST_Celsius_20261119.tif</code>, que preparó el equipo por su cuenta: mínimo −3,26, media 5,25 y máximo 26,25 °C en las mismas 136 celdas del polígono enviado.</li>
+<li><b>Contra un producto independiente.</b> La temperatura diurna del 18-nov coincide exactamente con <code>NChillan_LST_Celsius_20261119.tif</code>, preparado por el equipo por su cuenta (ese archivo no está en el repositorio). La comparación se hizo en la grilla original de la escena (UTM, 136 celdas que tocan el polígono): mínimo −3,26, media 5,25 y máximo 26,25 °C en ambos. En el visor la media de esa fecha sale distinta porque usa otra grilla y otra regla de celdas; el máximo es el mismo.</li>
 <li><b>Misma fuente.</b> Los píxeles leídos de Planetary Computer son idénticos bit a bit a los del archivo tar original de USGS (escena del 18-nov, banda 10 completa en la ventana).</li>
-<li><b>Coeficientes nocturnos.</b> El script se detiene si algún metadato trae coeficientes distintos para la banda 10.</li>
+<li><b>Recálculo independiente.</b> Un auditor externo recalculó con su propia implementación las 9 diurnas disponibles en Planetary Computer: entre 97,3 y 98,1 % de las celdas son idénticas y el resto es el píxel vecino (diferencias de redondeo en el borde de la celda). También replicó la tabla del navegador (33 de 33 filas iguales).</li>
 <li><b>Ubicación.</b> La imagen Landsat calza con el relieve del mapa de fondo. Las anomalías diurnas y nocturnas aparecen en el mismo lugar.</li>
-<li><b>Zona de lava.</b> El criterio no marca nada en noches sin actividad (control negativo) y sí marca el cráter en todas las noches activas.</li>
-<li><b>Auditoría externa.</b> <span id="auditoria">Un revisor sin contexto previo auditó el código y los datos; ver el informe en el repositorio, carpeta <code>auditoria/</code>.</span></li>
+<li><b>Zona de lava.</b> El criterio no marca nada en noches sin actividad (control negativo) y sí marca el cráter en las noches con anomalía.</li>
+<li><b>Auditoría externa.</b> Un revisor sin contexto previo auditó el código y los datos del commit 2c917f9: 25 hallazgos, ninguno de gravedad 4 o 5 (en una escala de 1 a 5). Lo corregido y lo pendiente está en <a href="https://github.com/MendozaVolcanic/Chillan-Landsat-Termico/tree/main/auditoria" target="_blank">auditoria/RESPUESTA.md</a>, junto al informe completo.</li>
 </ul>
 
 <h2>Limitaciones conocidas</h2>
 <ul>
 <li>Píxel térmico nativo de 100 m: un foco más chico se ve más tibio de lo que es. Las temperaturas son de la celda, no de la lava en sí.</li>
-<li>De noche: sin corrección atmosférica, sin máscara de nubes, y ubicación menos precisa (L1GT, puede correrse algunas decenas de metros).</li>
+<li>De noche: sin corrección atmosférica, sin máscara de nubes, y ubicación menos precisa (L1GT).</li>
 <li>La máscara de nubes de USGS (algoritmo CFMask, Foga y otros, 2017) fue pensada para superficies comunes. Sobre un volcán activo confunde la lava oscura con sombra, y puede marcar como nube la pluma de gases.</li>
 <li>Se descartó un índice automático de puntos calientes con SWIR (tipo NHI, Marchese y otros, 2019): calculado sobre reflectancia de superficie daba falsos positivos masivos.</li>
+<li>Las fechas están en UTC. Las nocturnas (03:20 UTC) corresponden a la noche anterior en hora de Chile.</li>
 </ul>
 
 <h2>Fuentes</h2>
 <ul>
 <li>USGS, Landsat Collection 2 Level-2 Science Products: factores de escala de temperatura de superficie y reflectancia. <a href="https://www.usgs.gov/faqs/how-do-i-use-scale-factor-landsat-level-2-science-products" target="_blank">usgs.gov/faqs/how-do-i-use-scale-factor-landsat-level-2-science-products</a></li>
 <li>USGS, Using the USGS Landsat Level-1 Data Product: radiancia y temperatura de brillo con K1 y K2. <a href="https://www.usgs.gov/landsat-missions/using-usgs-landsat-level-1-data-product" target="_blank">usgs.gov/landsat-missions/using-usgs-landsat-level-1-data-product</a></li>
-<li>Definición de bits de QA_PIXEL: catálogo del producto en Microsoft Planetary Computer, colección <code>landsat-c2-l2</code>, campo <code>classification:bitfields</code>. <a href="https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2" target="_blank">planetarycomputer.microsoft.com/dataset/landsat-c2-l2</a></li>
+<li>Definición de bits de QA_PIXEL y escala de ST_QA: catálogo del producto en Microsoft Planetary Computer, colección <code>landsat-c2-l2</code>. <a href="https://planetarycomputer.microsoft.com/dataset/landsat-c2-l2" target="_blank">planetarycomputer.microsoft.com/dataset/landsat-c2-l2</a></li>
 <li>Malakar, N. K., Hulley, G. C., Hook, S. J., Laraby, K., Cook, M. y Schott, J. R. (2018). An operational land surface temperature product for Landsat thermal data: methodology and validation. IEEE Transactions on Geoscience and Remote Sensing, 56, 5717 a 5735. <a href="https://doi.org/10.1109/TGRS.2018.2824828" target="_blank">doi:10.1109/TGRS.2018.2824828</a></li>
 <li>Foga, S., Scaramuzza, P. L., Guo, S., Zhu, Z. y otros (2017). Cloud detection algorithm comparison and validation for operational Landsat data products. Remote Sensing of Environment, 194, 379 a 390. <a href="https://doi.org/10.1016/j.rse.2017.03.026" target="_blank">doi:10.1016/j.rse.2017.03.026</a></li>
-<li>Montanaro, M., Lunsford, A., Tesfaye, Z., Wenny, B. y otros (2014). Radiometric calibration methodology of the Landsat 8 Thermal Infrared Sensor. Remote Sensing, 6, 8803 a 8821. <a href="https://doi.org/10.3390/rs6098803" target="_blank">doi:10.3390/rs6098803</a></li>
+<li>Montanaro, M., Lunsford, A., Tesfaye, Z., Wenny, B. y Reuter, D. (2014). Radiometric calibration methodology of the Landsat 8 Thermal Infrared Sensor. Remote Sensing, 6, 8803 a 8821. <a href="https://doi.org/10.3390/rs6098803" target="_blank">doi:10.3390/rs6098803</a></li>
 <li>Marchese, F., Genzano, N. y otros (2019). A multi-channel algorithm for mapping volcanic thermal anomalies by means of Sentinel-2 MSI and Landsat-8 OLI data. Remote Sensing, 11, 2876. <a href="https://doi.org/10.3390/rs11232876" target="_blank">doi:10.3390/rs11232876</a></li>
 </ul>
 <p>Código y datos procesados: <a href="https://github.com/MendozaVolcanic/Chillan-Landsat-Termico" target="_blank">github.com/MendozaVolcanic/Chillan-Landsat-Termico</a>. <span id="gen"></span></p>
 </div></div>
 <script>
 let D,N,ESC;const $=id=>document.getElementById(id);
+const SIN=-32768;
 const P=[[0,0,4],[12,8,38],[36,12,79],[66,10,104],[93,18,110],[120,28,109],[147,38,103],[174,48,92],[199,62,76],[221,81,58],[237,105,37],[248,133,15],[252,165,10],[250,198,45],[242,230,97],[252,255,164]];
 function col(f){f=Math.min(1,Math.max(0,f))*(P.length-1);const i=Math.floor(f),k=f-i,a=P[i],b=P[Math.min(i+1,P.length-1)];return a.map((v,j)=>v+(b[j]-v)*k)}
 function dec16(s){const b=atob(s),a=new Int16Array(b.length/2);for(let i=0;i<a.length;i++){const v=b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8);a[i]=v>32767?v-65536:v}return a}
@@ -124,86 +132,105 @@ function dec8(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.leng
 const map=L.map('mapa',{zoomSnap:0.25});
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri World Imagery'}).addTo(map);
 const dibujos=new L.FeatureGroup().addTo(map);
-map.addControl(new L.Control.Draw({edit:{featureGroup:dibujos,remove:false},draw:{polyline:false,circle:false,circlemarker:false,marker:false,polygon:{shapeOptions:{color:'#00e5ff'}},rectangle:{shapeOptions:{color:'#00e5ff'}}}}));
-let capa=null,capaNube=null,cur=0,mascaraArea=null,stats=[],visibles=[];
-function proj(ll){return L.CRS.EPSG3857.project(ll)}
-let P0,P1;
+map.addControl(new L.Control.Draw({edit:{featureGroup:dibujos,remove:false},draw:{polyline:false,circle:false,circlemarker:false,marker:false,polygon:{shapeOptions:{color:'#ff4fd8'}},rectangle:{shapeOptions:{color:'#ff4fd8'}}}}));
+let capa=null,capaNube=null,cur=0,celdas=[],fuera=0,stats=[],visibles=[],ultimaManual=null,P0,P1;
+const proj=ll=>L.CRS.EPSG3857.project(ll);
+// coordenadas continuas de grilla: (0,0) esquina noroeste, (N,N) esquina sureste
 function aPix(ll){const p=proj(ll);return[(p.x-P0.x)/(P1.x-P0.x)*N,(P0.y-p.y)/(P0.y-P1.y)*N]}
-function rasterizar(){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.fillStyle='#fff';
-dibujos.eachLayer(l=>{let rings=l.getLatLngs();while(Array.isArray(rings[0][0]))rings=rings[0];rings.forEach(r=>{x.beginPath();r.forEach((ll,i)=>{const[a,b]=aPix(ll);i?x.lineTo(a,b):x.moveTo(a,b)});x.closePath();x.fill()})});
-const d=x.getImageData(0,0,N,N).data,m=new Uint8Array(N*N);let n=0;
-for(let i=0;i<N*N;i++)if(d[4*i+3]>100){m[i]=1;n++}
-if(!n){dibujos.eachLayer(l=>{const c_=l.getBounds().getCenter(),[a,b]=aPix(c_);const i=Math.floor(b)*N+Math.floor(a);if(i>=0&&i<N*N){m[i]=1;n=1}})}
-mascaraArea=m;return n}
-function calcular(){const n=rasterizar();$('infoArea').textContent=`Área actual: ${n} celdas de 30 m (≈ ${(n*0.09).toFixed(2)} ha)`;
-stats=ESC.map(e=>{let mx=-1e9,s=0,k=0,nube=0,cir=0,som=0,nie=0,q=0;for(let i=0;i<N*N;i++){if(!mascaraArea[i])continue;const t=e.T[i];if(t!==-32768){k++;s+=t;if(t>mx)mx=t}
-if(e.Q){const v=e.Q[i];if(v!==255){q++;nube+=v&1;cir+=(v>>1)&1;som+=(v>>2)&1;nie+=(v>>3)&1}}}
-const pc=v=>q?Math.round(100*v/q):null;return{tmax:k?mx/10:null,tmed:k?s/k/10:null,nube:pc(nube),cirro:pc(cir),sombra:pc(som),nieve:pc(nie)}});
+// anillos de todos los poligonos dibujados, en coordenadas de grilla
+function anillos(){const out=[];dibujos.eachLayer(l=>{const gj=l.toGeoJSON().geometry;const polys=gj.type==='Polygon'?[gj.coordinates]:gj.type==='MultiPolygon'?gj.coordinates:[];
+polys.forEach(pl=>pl.forEach(r=>out.push(r.map(([lon,lat])=>aPix(L.latLng(lat,lon))))))});return out}
+// regla par-impar sobre todos los anillos: maneja huecos y multipoligonos
+function dentro(x,y,rs){let c=false;for(const r of rs)for(let i=0,j=r.length-1;i<r.length;j=i++){const[xi,yi]=r[i],[xj,yj]=r[j];if((yi>y)!==(yj>y)&&x<(xj-xi)*(y-yi)/(yj-yi)+xi)c=!c}return c}
+// una celda pertenece al area si su centro cae dentro; se cuentan aparte los centros fuera de la grilla
+function rasterizar(){const rs=anillos();celdas=[];fuera=0;if(!rs.length)return;
+let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;rs.forEach(r=>r.forEach(([x,y])=>{x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}));
+for(let j=Math.floor(y0);j<=Math.ceil(y1);j++)for(let i=Math.floor(x0);i<=Math.ceil(x1);i++){if(!dentro(i+.5,j+.5,rs))continue;if(i<0||j<0||i>=N||j>=N){fuera++;continue}celdas.push(j*N+i)}
+if(!celdas.length&&!fuera){const c=rs[0].reduce((a,[x,y])=>[a[0]+x/rs[0].length,a[1]+y/rs[0].length],[0,0]),i=Math.floor(c[0]),j=Math.floor(c[1]);if(i>=0&&j>=0&&i<N&&j<N)celdas.push(j*N+i);else fuera++}}
+function calcular(){rasterizar();const n=celdas.length,sinN=$('sinNube').checked;
+$('infoArea').innerHTML=`Área actual: ${n} celdas de 30 m (≈ ${(n*0.09).toFixed(2)} ha)`+(fuera?` <span class="aviso">${fuera} celdas del área quedan fuera de la imagen y no se usan.</span>`:'')+(n?'':' <span class="aviso">El área no tiene celdas dentro de la imagen.</span>');
+stats=ESC.map(e=>{let mx=-1e9,imx=-1,s=0,k=0,q=0,c=[0,0,0,0,0,0];
+for(const i of celdas){const v=e.Q?e.Q[i]:255;if(v!==255){q++;for(let b=0;b<6;b++)c[b]+=(v>>b)&1}
+const t=e.T[i];if(t===SIN)continue;if(sinN&&v!==255&&(v&17))continue;k++;s+=t;if(t>mx){mx=t;imx=i}}
+const pc=b=>q?Math.round(100*c[b]/q):null;const tmax=k?mx/10:null;
+const inc=e.I&&imx>=0&&e.I[imx]!==255?e.I[imx]/10:null;
+return{tmax,tmed:k?s/k/10:null,n:k,inc,anom:tmax===null?null:tmax-e.fondo,nube:pc(0),cirro:pc(1),sombra:pc(2),nieve:pc(3),borde:pc(4),sat:e.Q?c[5]:null}});
 tabla();graf();ficha()}
-function pctCelda(v){return v===null?'<span style="color:#666">sin máscara</span>':`<span class="barra" style="width:${v*0.5}px;background:${v>=50?'#e74c3c':'#9aa'}"></span>${v}%`}
 const ORIG={equipo:'equipo',descargada_dia:'descargada, diurna',descargada_noche:'descargada, nocturna'};
+const f1=v=>v===null?'':v.toFixed(1),pcT=v=>v===null?'':v+'%';
+function barra(v,colr){return v===null?'<span style="color:#666">sin máscara</span>':`<span class="barra" style="width:${v*0.5}px;background:${colr}"></span>${v}%`}
 function tabla(){const f=[...document.querySelectorAll('.filtro:checked')].map(x=>x.value);visibles=ESC.map((e,i)=>i).filter(i=>f.includes(ESC[i].tipo));
-$('tb').innerHTML=visibles.map(i=>{const e=ESC[i],s=stats[i];return`<tr data-i="${i}" class="${i===cur?'sel':''}"><td>${e.fecha}</td><td class="${e.tipo}">${e.tipo==='dia'?'día':'noche'} ${e.hora}</td><td><span class="chip ${e.origen}">${ORIG[e.origen]}</span></td><td>${e.producto}</td><td>${s.tmax===null?'':s.tmax.toFixed(1)}</td><td>${s.tmed===null?'':s.tmed.toFixed(1)}</td><td>${pctCelda(s.nube)}</td><td>${s.cirro===null?'':s.cirro+'%'}</td><td>${s.sombra===null?'':s.sombra+'%'}</td><td>${s.nieve===null?'':s.nieve+'%'}</td><td>${e.nube_escena===undefined?'':e.nube_escena+'%'}</td></tr>`}).join('');
+$('tb').innerHTML=visibles.map(i=>{const e=ESC[i],s=stats[i];return`<tr data-i="${i}" class="${i===cur?'sel':''}"><td>${e.fecha}</td><td class="${e.tipo}">${e.tipo==='dia'?'día':'noche'} ${e.hora}</td><td><span class="chip ${e.origen}">${ORIG[e.origen]}</span></td><td>${e.producto}, ${e.nivel}</td><td>${f1(s.tmax)}</td><td>${s.inc===null?'':s.inc.toFixed(1)}</td><td>${f1(s.tmed)}</td><td>${e.fondo.toFixed(1)}</td><td>${f1(s.anom)}</td><td>${barra(s.nube,s.nube>=50?'#e74c3c':'#c0392b')}</td><td>${pcT(s.borde)}</td><td>${pcT(s.cirro)}</td><td>${pcT(s.sombra)}</td><td>${pcT(s.nieve)}</td><td>${s.sat===null?'':s.sat}</td><td>${e.nube_escena===undefined?'':e.nube_escena+'%'}</td></tr>`}).join('');
 [...$('tb').children].forEach(r=>r.onclick=()=>ir(+r.dataset.i))}
-function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=44,pr=12,pt=18,pb=26;x.clearRect(0,0,W,H);
-const vis=visibles.filter(i=>stats[i].tmax!==null);if(!vis.length)return;
-const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);const vs=vis.map(i=>stats[i].tmax);let lo=Math.floor(Math.min(...vs)/20)*20,hi=Math.ceil(Math.max(...vs)/20)*20;if(hi===lo)hi+=20;
-const X=f=>pl+(Date.parse(f)-t0)/(t1-t0)*(W-pl-pr),Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+function ejeX(c,pl,pr){const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);return f=>pl+(Date.parse(f)-t0)/(t1-t0)*(c.width-pl-pr)}
+function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=46,pr=14,pt=22,pb=26;x.clearRect(0,0,W,H);
+const k=document.querySelector('input[name=serie]:checked').value,val=i=>stats[i][k];
+const vis=visibles.filter(i=>val(i)!==null),X=ejeX(c,pl,pr);
+if(vis.length){const vs=vis.map(val);let lo=Math.floor(Math.min(...vs)/20)*20,hi=Math.ceil(Math.max(...vs)/20)*20;if(hi===lo)hi+=20;
+const Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
 x.font='12px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';for(let v=lo;v<=hi;v+=20){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+'°',6,Y(v)+4)}
-for(let t=t0;t<=t1;t+=86400000){const d=new Date(t);if(d.getUTCDate()===1||d.getUTCDate()===15){const xx=X(d.toISOString().slice(0,10));x.fillText(d.toISOString().slice(5,10),xx-14,H-8);x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,H-pb);x.stroke()}}
-[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=vis.filter(i=>ESC[i].tipo===tp);x.strokeStyle=cl;x.globalAlpha=.5;x.beginPath();ii.forEach((i,k)=>{const a=X(ESC[i].fecha),b=Y(stats[i].tmax);k?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.globalAlpha=1;
-ii.forEach(i=>{const a=X(ESC[i].fecha),b=Y(stats[i].tmax),nub=stats[i].nube!==null&&stats[i].nube>=50;x.beginPath();x.arc(a,b,i===cur?7:4.5,0,7);if(nub){x.strokeStyle=cl;x.lineWidth=2;x.stroke();x.lineWidth=1}else{x.fillStyle=cl;x.fill()}if(i===cur){x.strokeStyle='#fff';x.stroke()}})});
-x.fillStyle='#ffb347';x.fillText('● T máx en el área, día',pl+6,13);x.fillStyle='#8ab4ff';x.fillText('● noche (temperatura de brillo)',pl+170,13);x.fillStyle='#bbb';x.fillText('○ hueco = nube ≥ 50 % en el área (ver porcentaje exacto abajo)',pl+390,13);
-c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b=vis[0],bd=1e9;vis.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});ir(b)};
-grafNube(X,pl,pr)}
-function grafNube(X,pl,pr){const c=$('grafNube'),x=c.getContext('2d'),W=c.width,H=c.height,pt=20,pb=8,h=H-pt-pb,Y=v=>pt+h-v/100*h;x.clearRect(0,0,W,H);
+const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);
+for(let t=t0;t<=t1;t+=86400000){const d=new Date(t);if(d.getUTCDate()===1||d.getUTCDate()===15){const xx=X(d.toISOString().slice(0,10));x.fillStyle='#999';x.fillText(d.toISOString().slice(5,10),xx-14,H-8);x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,H-pb);x.stroke()}}
+[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=vis.filter(i=>ESC[i].tipo===tp);x.strokeStyle=cl;x.globalAlpha=.45;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(val(i));n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.globalAlpha=1;
+ii.forEach(i=>{const s=stats[i],a=X(ESC[i].fecha),b=Y(val(i)),dud=(s.nube!==null&&s.nube+s.borde>=50)||(ESC[i].tipo==='noche'&&ESC[i].fondo<-25);x.beginPath();x.arc(a,b,i===cur?7:4.5,0,7);
+if(dud){x.strokeStyle=cl;x.lineWidth=2;x.stroke();x.lineWidth=1}else{x.fillStyle=cl;x.fill()}if(i===cur){x.strokeStyle='#fff';x.stroke()}})});}
+x.font='12px sans-serif';x.fillStyle='#ffb347';x.fillText(k==='tmax'?'● T máx en el área, día':'● anomalía, día',pl+6,14);x.fillStyle='#8ab4ff';x.fillText('● noche (temperatura de brillo)',pl+180,14);x.fillStyle='#bbb';x.fillText('○ hueco = dato dudoso: de día nube + borde ≥ 50 % del área; de noche fondo bajo −25 °C (probable nube)',pl+400,14);
+c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b=vis[0],bd=1e9;vis.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined)ir(b)};
+grafNube(pl,pr)}
+function grafNube(pl,pr){const c=$('grafNube'),x=c.getContext('2d'),W=c.width,H=c.height,pt=22,pb=8,h=H-pt-pb,Y=v=>pt+h-v/100*h,X=ejeX(c,pl,pr);x.clearRect(0,0,W,H);
 x.font='12px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';[0,50,100].forEach(v=>{x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+'%',6,Y(v)+4)});
-x.fillStyle='#ddd';x.fillText('Nubosidad dentro del área, cada pasada diurna (QA_PIXEL): rojo nube, celeste cirro. Las nocturnas no tienen máscara (marca gris).',pl+6,13);
-visibles.forEach(i=>{const e=ESC[i],s=stats[i],xx=X(e.fecha);
+x.fillStyle='#ddd';x.fillText('Nubosidad dentro del área en cada pasada diurna (QA_PIXEL). Rojo: nube; naranjo, apilado: borde de nube; celeste, al lado: cirro. Las nocturnas no tienen máscara (marca gris).',pl+6,14);
+visibles.forEach(i=>{const s=stats[i],xx=X(ESC[i].fecha);
 if(s.nube===null){x.fillStyle='#555';x.fillRect(xx-1,Y(6),2,6*h/100);return}
 x.fillStyle='#e74c3c';x.fillRect(xx-7,Y(s.nube),14,s.nube/100*h);
-x.fillStyle='rgba(90,200,250,.8)';x.fillRect(xx+8,Y(s.cirro),5,s.cirro/100*h);
-x.fillStyle=i===cur?'#fff':'#ddd';x.fillText(s.nube+'%',xx-10,Math.max(pt+10,Y(s.nube)-3))})}
+x.fillStyle='#f39c12';x.fillRect(xx-7,Y(s.nube+s.borde),14,s.borde/100*h);
+x.fillStyle='rgba(90,200,250,.85)';x.fillRect(xx+8,Y(s.cirro),5,s.cirro/100*h);
+x.fillStyle=i===cur?'#fff':'#ddd';x.fillText(`${s.nube}+${s.borde}%`,xx-16,Math.max(pt+10,Y(s.nube+s.borde)-3))})}
 function imgTemp(e){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),lo=+$('tmin').value,hi=+$('tmax').value;
-for(let i=0;i<N*N;i++){const v=e.T[i];if(v===-32768)continue;const k=col((v/10-lo)/(hi-lo));im.data[4*i]=k[0];im.data[4*i+1]=k[1];im.data[4*i+2]=k[2];im.data[4*i+3]=255}x.putImageData(im,0,0);return c.toDataURL()}
+for(let i=0;i<N*N;i++){const v=e.T[i];if(v===SIN)continue;const k=col((v/10-lo)/(hi-lo));im.data[4*i]=k[0];im.data[4*i+1]=k[1];im.data[4*i+2]=k[2];im.data[4*i+3]=255}x.putImageData(im,0,0);return c.toDataURL()}
 function imgNube(e){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N);
-for(let i=0;i<N*N;i++){const v=e.Q[i];if(v===255)continue;let k=null;if(v&1)k=[231,76,60,170];else if(v&2)k=[90,200,250,150];else if(v&4)k=[120,120,120,150];if(k)im.data.set(k,4*i)}x.putImageData(im,0,0);return c.toDataURL()}
+for(let i=0;i<N*N;i++){const v=e.Q[i];if(v===255)continue;let k=null;if(v&32)k=[255,0,255,220];else if(v&1)k=[231,76,60,170];else if(v&16)k=[243,156,18,140];else if(v&2)k=[90,200,250,150];else if(v&4)k=[120,120,120,150];if(k)im.data.set(k,4*i)}x.putImageData(im,0,0);return c.toDataURL()}
 function pintar(){const e=ESC[cur],tipo=document.querySelector('input[name=capa]:checked').value;[capa,capaNube].forEach(l=>l&&map.removeLayer(l));capa=capaNube=null;
-let url=tipo==='temp'?imgTemp(e):(tipo!=='nada'&&e[tipo])?e[tipo]:null;
+const url=tipo==='temp'?imgTemp(e):(tipo!=='nada'&&e[tipo])?e[tipo]:null;
 if(url){capa=L.imageOverlay(url,D.bounds,{opacity:+$('op').value}).addTo(map);capa.getElement().style.imageRendering='pixelated'}
 if($('verNube').checked&&e.Q){capaNube=L.imageOverlay(imgNube(e),D.bounds).addTo(map);capaNube.getElement().style.imageRendering='pixelated'}
-dibujos.bringToFront&&dibujos.eachLayer(l=>l.bringToFront())}
-function ficha(){const e=ESC[cur],s=stats[cur]||{};let av='';
-if(!e.swir&&$('panel').querySelector('input[name=capa]:checked').value!=='temp')av+='<br><span class="aviso">Esta fecha no tiene SWIR ni color natural (solo banda 10).</span>';
-if(e.tipo==='noche')av+='<br><span class="aviso">Nocturna: temperatura de brillo sin corrección; sin máscara de nubes.</span>';
-if(s.nube>=50)av+=`<br><span class="aviso">El QA marca nube en ${s.nube}% del área: la temperatura puede ser la del tope de la nube.</span>`;
-$('ficha').innerHTML=`<b style="font-size:15px">${e.fecha}</b> <span class="${e.tipo}">${e.tipo==='dia'?'día':'noche'} ${e.hora} UTC</span>, ${e.satelite} <span class="chip ${e.origen}">${ORIG[e.origen]}</span><br>Área: máx ${s.tmax==null?'s/d':s.tmax.toFixed(1)} °C, media ${s.tmed==null?'s/d':s.tmed.toFixed(1)} °C; nube ${s.nube==null?'sin máscara':s.nube+'%'}${av}`}
-function ir(i){cur=i;$('sl').value=visibles.indexOf(i)<0?0:visibles.indexOf(i);pintar();ficha();[...$('tb').children].forEach(r=>r.className=+r.dataset.i===i?'sel':'');graf();
+dibujos.eachLayer(l=>l.bringToFront())}
+function ficha(){const e=ESC[cur],s=stats[cur]||{},tipo=document.querySelector('input[name=capa]:checked').value;let av='';
+if(!e.swir&&tipo!=='temp'&&tipo!=='nada')av+='<br><span class="aviso">Esta fecha no tiene SWIR ni color natural (solo banda 10).</span>';
+if(e.tipo==='noche')av+='<br><span class="aviso">Nocturna: temperatura de brillo sin corrección; sin máscara de nubes.</span>'+(e.fondo<-25?' <span class="aviso">Fondo bajo −25 °C: probable nube.</span>':'');
+if(e.nivel.endsWith('RT'))av+='<br><span class="aviso">Nivel RT: versión provisional de USGS.</span>';
+if(s.nube!==null&&s.nube+s.borde>=50)av+=`<br><span class="aviso">El QA marca nube o borde de nube en ${s.nube+s.borde}% del área: la temperatura puede ser la del tope de la nube.</span>`;
+$('ficha').innerHTML=`<b style="font-size:15px">${e.fecha}</b> <span class="${e.tipo}">${e.tipo==='dia'?'día':'noche'} ${e.hora} UTC</span>, ${e.satelite} <span class="chip ${e.origen}">${ORIG[e.origen]}</span><br>Área: máx ${s.tmax==null?'s/d':s.tmax.toFixed(1)} °C${s.inc!=null?' ± '+s.inc.toFixed(1)+' K':''}, media ${s.tmed==null?'s/d':s.tmed.toFixed(1)} °C; fondo ${e.fondo.toFixed(1)} °C; nube ${s.nube==null?'sin máscara':s.nube+'% + borde '+s.borde+'%'}${av}`}
+function ir(i){if(i===undefined)return;cur=i;$('sl').value=Math.max(0,visibles.indexOf(i));pintar();ficha();[...$('tb').children].forEach(r=>r.className=+r.dataset.i===i?'sel':'');graf();
 const fila=$('tb').querySelector('tr.sel');fila&&fila.scrollIntoView({block:'nearest'})}
 function paso(d){let k=visibles.indexOf(cur);k=Math.max(0,Math.min(visibles.length-1,(k<0?0:k)+d));ir(visibles[k])}
-const ESTILO_AREA={enviada:'#00e5ff',lava:'#39ff14',manual:'#ff4fd8'};
-function ponerArea(tipo){dibujos.clearLayers();L.geoJSON(tipo==='lava'?D.lava:D.area,{style:{color:ESTILO_AREA[tipo],weight:2,fillOpacity:0.05}}).eachLayer(l=>dibujos.addLayer(l));document.querySelector(`input[name=area][value=${tipo}]`).checked=true;calcular()}
+const COLOR_AREA={enviada:'#00e5ff',lava:'#39ff14',manual:'#ff4fd8'};
+function ponerArea(tipo){dibujos.clearLayers();L.geoJSON(tipo==='lava'?D.lava:D.area,{style:{color:COLOR_AREA[tipo],weight:2,fillOpacity:0.05}}).eachLayer(l=>dibujos.addLayer(l));document.querySelector(`input[name=area][value=${tipo}]`).checked=true;calcular()}
 function cbar(){const c=$('cbar'),x=c.getContext('2d');for(let i=0;i<c.width;i++){x.fillStyle=`rgb(${col(i/c.width)})`;x.fillRect(i,0,1,c.height)}}
 function bajar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click()}
-fetch('datos.json').then(r=>r.json()).then(d=>{D=d;N=d.ancho;ESC=d.escenas;ESC.forEach(e=>{e.T=dec16(e.temp);e.Q=e.qa?dec8(e.qa):null;delete e.temp;delete e.qa});
+function areaActual(){return document.querySelector('input[name=area]:checked').value}
+fetch('datos.json').then(r=>r.json()).then(d=>{D=d;N=d.ancho;ESC=d.escenas;ESC.forEach(e=>{e.T=dec16(e.temp);e.Q=e.qa?dec8(e.qa):null;e.I=e.inc?dec8(e.inc):null;delete e.temp;delete e.qa;delete e.inc});
 P0=proj(L.latLng(D.bounds[1][0],D.bounds[0][1]));P1=proj(L.latLng(D.bounds[0][0],D.bounds[1][1]));
 const n=t=>ESC.filter(e=>e.origen===t).length;
 $('resumen').innerHTML=`${ESC.length} fechas: <span class="chip equipo">${n('equipo')} del equipo</span> <span class="chip descargada_dia">${n('descargada_dia')} diurnas descargadas</span> <span class="chip descargada_noche">${n('descargada_noche')} nocturnas descargadas</span>`;
 $('gen').textContent='Datos generados el '+D.generado+'.';
 map.fitBounds(D.bounds);map.setZoom(14);
-map.on(L.Draw.Event.CREATED,ev=>{dibujos.clearLayers();ev.layer.setStyle({color:ESTILO_AREA.manual,weight:2,fillOpacity:0.05});dibujos.addLayer(ev.layer);const m=document.querySelector('input[name=area][value=manual]');m.disabled=false;m.checked=true;calcular()});
-map.on('draw:edited',()=>{const m=document.querySelector('input[name=area][value=manual]');m.disabled=false;m.checked=true;calcular()});
-let ultimaManual=null;map.on(L.Draw.Event.CREATED,ev=>{ultimaManual=ev.layer});
+map.on(L.Draw.Event.CREATED,ev=>{ultimaManual=ev.layer;dibujos.clearLayers();ev.layer.setStyle({color:COLOR_AREA.manual,weight:2,fillOpacity:0.05});dibujos.addLayer(ev.layer);const m=document.querySelector('input[name=area][value=manual]');m.disabled=false;m.checked=true;calcular()});
+map.on('draw:edited',()=>{if(areaActual()!=='manual'){let l=null;dibujos.eachLayer(x=>l=l||x);ultimaManual=l;const m=document.querySelector('input[name=area][value=manual]');m.disabled=false;m.checked=true}calcular()});
 document.querySelectorAll('input[name=area]').forEach(r=>r.onchange=()=>{if(r.value==='manual'){if(ultimaManual){dibujos.clearLayers();dibujos.addLayer(ultimaManual);calcular()}}else ponerArea(r.value)});
-map.on('mousemove',ev=>{const[a,b]=aPix(ev.latlng),i=Math.floor(a),j=Math.floor(b);let t='fuera de la imagen';if(i>=0&&j>=0&&i<N&&j<N){const v=ESC[cur].T[j*N+i];t=v===-32768?'sin dato':(v/10).toFixed(1)+' °C'}$('lectura').textContent=`${ev.latlng.lat.toFixed(5)}, ${ev.latlng.lng.toFixed(5)}  ${t}`});
+map.on('mousemove',ev=>{const[a,b]=aPix(ev.latlng),i=Math.floor(a),j=Math.floor(b);let t='fuera de la imagen';if(i>=0&&j>=0&&i<N&&j<N){const v=ESC[cur].T[j*N+i];t=v===SIN?'sin dato':(v/10).toFixed(1)+' °C'}$('lectura').textContent=`${ev.latlng.lat.toFixed(5)}, ${ev.latlng.lng.toFixed(5)}  ${t}`});
 $('sl').oninput=()=>ir(visibles[+$('sl').value]);$('prev').onclick=()=>paso(-1);$('next').onclick=()=>paso(1);
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='number')return;if(e.key==='ArrowLeft')paso(-1);if(e.key==='ArrowRight')paso(1)});
 document.querySelectorAll('input[name=capa],#verNube,#tmin,#tmax').forEach(x=>x.onchange=()=>{pintar();ficha()});
+document.querySelectorAll('input[name=serie]').forEach(x=>x.onchange=graf);
+$('sinNube').onchange=calcular;
 $('op').oninput=()=>capa&&capa.setOpacity(+$('op').value);
-document.querySelectorAll('.filtro').forEach(x=>x.onchange=()=>{tabla();$('sl').max=visibles.length-1;if(!visibles.includes(cur)&&visibles.length)cur=visibles[0];ir(cur)});
-$('bajarArea').onclick=()=>bajar('area_'+document.querySelector('input[name=area]:checked').value+'.geojson',JSON.stringify(dibujos.toGeoJSON()),'application/geo+json');
-$('bajarCsv').onclick=()=>{const h='fecha,pasada,hora_utc,satelite,origen,producto,escena,tmax_c,tmed_c,nube_pct,cirro_pct,sombra_pct,nieve_pct,nube_escena_pct';
-bajar('chillan_landsat_area.csv',[h,...visibles.map(i=>{const e=ESC[i],s=stats[i];return[e.fecha,e.tipo,e.hora,e.satelite,e.origen,e.producto,e.escena,s.tmax?.toFixed(1)??'',s.tmed?.toFixed(1)??'',s.nube??'',s.cirro??'',s.sombra??'',s.nieve??'',e.nube_escena??''].join(',')})].join('\n'),'text/csv')};
-cbar();ponerArea('enviada');tabla();$('sl').max=visibles.length-1;
-const ult=[...visibles].reverse().find(i=>ESC[i].tipo==='dia'&&stats[i].nube!==null&&stats[i].nube<50);ir(ult??visibles[0])});
+document.querySelectorAll('.filtro').forEach(x=>x.onchange=()=>{tabla();$('sl').max=Math.max(0,visibles.length-1);if(!visibles.includes(cur)&&visibles.length)cur=visibles[0];ir(cur)});
+$('bajarArea').onclick=()=>bajar('area_'+areaActual()+'.geojson',JSON.stringify(dibujos.toGeoJSON()),'application/geo+json');
+$('bajarCsv').onclick=()=>{const cab=[`# Nevados de Chillan, Landsat 8/9 banda 10. Area: ${areaActual()}, ${celdas.length} celdas de 30 m${fuera?`, ${fuera} celdas fuera de la imagen`:''}. Excluir celdas con nube: ${$('sinNube').checked?'si':'no'}. Datos generados el ${D.generado}.`,
+`# Area (GeoJSON): ${JSON.stringify(dibujos.toGeoJSON())}`,
+'fecha,pasada,hora_utc,satelite,origen,producto,nivel,escena,tmax_c,incertidumbre_k,tmed_c,celdas_con_dato,fondo_c,anomalia_c,nube_pct,borde_pct,cirro_pct,sombra_pct,nieve_pct,swir_saturado_celdas,nube_escena_pct'];
+bajar('chillan_landsat_'+areaActual()+'.csv',[...cab,...visibles.map(i=>{const e=ESC[i],s=stats[i],v=x=>x===null||x===undefined?'':x;return[e.fecha,e.tipo,e.hora,e.satelite,e.origen,e.producto,e.nivel,e.escena,s.tmax===null?'':s.tmax.toFixed(1),v(s.inc),s.tmed===null?'':s.tmed.toFixed(2),s.n,e.fondo,s.anom===null?'':s.anom.toFixed(1),v(s.nube),v(s.borde),v(s.cirro),v(s.sombra),v(s.nieve),v(s.sat),v(e.nube_escena)].join(',')})].join('\n'),'text/csv')};
+cbar();ponerArea('enviada');tabla();$('sl').max=Math.max(0,visibles.length-1);
+const ult=[...visibles].reverse().find(i=>ESC[i].tipo==='dia'&&stats[i].nube!==null&&stats[i].nube+stats[i].borde<50);ir(ult??visibles[0])});
 </script></body></html>

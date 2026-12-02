@@ -17,10 +17,10 @@ Temperatura:
 - Dia: producto L2 ST (temperatura de superficie, con correccion atmosferica y
   de emisividad). K = DN*MULT + ADD del MTL.
 - Noche: temperatura de BRILLO desde nivel 1, L = ML*DN + AL, T = K2/ln(K1/L+1),
-  coeficientes de banda 10 constantes por sensor (verificados identicos en los
-  10 MTL diurnos). Sin correccion atmosferica: no comparar en absoluto con el dia.
+  coeficientes del MTL propio de cada escena (scripts/descargar_mtl_noche.py).
+  Sin correccion atmosferica: no comparar en absoluto con el dia.
 
-Nubosidad (solo dia; de noche USGS no entrega mascara util): bits de QA_PIXEL,
+Nubosidad (solo dia; la mascara nocturna de USGS no se usa, ver README): bits de QA_PIXEL,
 separados porque significan cosas distintas sobre un volcan:
   bit 3 nube, bit 2 cirro, bit 4 sombra de nube, bit 5 nieve.
 La sombra se reporta aparte porque el algoritmo confunde lava y roca oscura con
@@ -61,7 +61,8 @@ def grilla(area):
     m, p = MEDIA_M * escala, PIX_M * escala
     n = int(round(2 * m / p))
     tr = from_origin(c.x - m, c.y + m, p, p)
-    ll = transform_bounds(DST, "EPSG:4326", c.x - m, c.y - m, c.x + m, c.y + m)
+    # limites exactos de la grilla de n x n celdas (auditoria A06: antes 2*m, no n*p)
+    ll = transform_bounds(DST, "EPSG:4326", c.x - m, c.y + m - n * p, c.x - m + n * p, c.y + m)
     return tr, n, [[ll[1], ll[0]], [ll[3], ll[2]]]
 
 
@@ -103,15 +104,19 @@ def temp_brillo(k):
 
 
 def registro_base(fecha, hora, sat, tipo, origen, producto, escena, t, tr):
+    # fondo = mediana de toda la ventana de 10 km; con nube queda muy frio y la
+    # anomalia (T del area - fondo) se achica: asi se reconoce una noche nublada (A04)
     return {"fecha": fecha, "hora": hora, "satelite": sat, "tipo": tipo, "origen": origen,
-            "producto": producto, "escena": escena,
+            "producto": producto, "escena": escena, "fondo": round(float(np.nanmedian(t)), 1),
+            "nivel": escena.split("_")[1] + " " + escena.split("_")[-1],
             "temp": b64(np.where(np.isnan(t), -32768, np.round(t * 10)).astype("<i2"))}
 
 
 def dia(d, tr, n, desde_tar=False):
     if desde_tar:
         mtl = next(d.glob("*_MTL.txt")).read_text()
-        rut = {"lwir11": next(d.glob("*ST_B10.TIF")), "qa_pixel": next(d.glob("*QA_PIXEL.TIF"))}
+        rut = {"lwir11": next(d.glob("*ST_B10.TIF")), "qa_pixel": next(d.glob("*QA_PIXEL.TIF")),
+               "qa": next(d.glob("*_ST_QA.TIF"))}
     else:
         mtl = (d / "MTL.txt").read_text()
         rut = {p.stem: p for p in d.glob("*.tif")}
@@ -121,11 +126,20 @@ def dia(d, tr, n, desde_tar=False):
     t = a_grilla(rut["lwir11"], tr, n, fn=temp_l2(mtl))
     qa = a_grilla(rut["qa_pixel"], tr, n, fn=lambda x: np.where(x == 1, np.nan, x.astype("float32")))
     q = np.nan_to_num(qa).astype("uint16")
-    mask = (((q >> 3) & 1) | (((q >> 2) & 1) << 1) | (((q >> 4) & 1) << 2) | (((q >> 5) & 1) << 3)).astype("uint8")
+    # bits de salida: 1 nube (QA bit 3), 2 cirro (bit 2), 4 sombra (bit 4), 8 nieve (bit 5),
+    # 16 borde de nube o nube dilatada (bit 1, A02), 32 SWIR 6 o 7 saturado (QA_RADSAT bits 5 y 6, A16)
+    mask = (((q >> 3) & 1) | (((q >> 2) & 1) << 1) | (((q >> 4) & 1) << 2) | (((q >> 5) & 1) << 3)
+            | (((q >> 1) & 1) << 4)).astype("uint8")
+    if "qa_radsat" in rut:
+        rs = np.nan_to_num(a_grilla(rut["qa_radsat"], tr, n)).astype("uint16")
+        mask |= ((((rs >> 5) & 1) | ((rs >> 6) & 1)) << 5).astype("uint8")
     mask[np.isnan(qa)] = 255
+    # incertidumbre de la temperatura (ST_QA, K x 0,01; A03), guardada en decimas de K
+    inc = a_grilla(rut["qa"], tr, n, fn=lambda x: np.where(x == -9999, np.nan, x * 0.01))
+    inc_b = np.where(np.isnan(inc), 255, np.clip(np.round(inc * 10), 0, 254)).astype("uint8")
     r = registro_base(fecha, hora, "Landsat " + d.name[3], "dia", origen,
                       "L2 temperatura de superficie", d.name, t, tr)
-    r.update(qa=b64(mask), nube_escena=coef(mtl, "CLOUD_COVER"))
+    r.update(qa=b64(mask), inc=b64(inc_b), nube_escena=coef(mtl, "CLOUD_COVER"))
     if "swir22" in rut:
         sr = {}
         for b, k in [("blue", 2), ("green", 3), ("red", 4), ("nir08", 5), ("swir16", 6), ("swir22", 7)]:
@@ -136,35 +150,26 @@ def dia(d, tr, n, desde_tar=False):
     return r
 
 
-def constantes_sensor():
-    """Coeficientes de banda 10 por satelite, desde los MTL diurnos; exige que sean unicos."""
-    ks = {}
-    for f in (RAIZ / "datos_pc").glob("*/MTL.txt"):
-        mtl = f.read_text()
-        k = {"ML": coef(mtl, "RADIANCE_MULT_BAND_10"), "AL": coef(mtl, "RADIANCE_ADD_BAND_10"),
-             "K1": coef(mtl, "K1_CONSTANT_BAND_10"), "K2": coef(mtl, "K2_CONSTANT_BAND_10")}
-        sat = f.parent.name[:4]
-        assert ks.setdefault(sat, k) == k, f"coeficientes distintos en {f}"
-    return ks
-
-
 def noche(tr, n, area):
-    ks = constantes_sensor()
     regs = {}
     for d in sorted((RAIZ / "datos_noche").iterdir()):
         if not (d / "lwir11.tif").exists():
             continue
         partes = d.name.split("_")
         fecha = f"{partes[3][:4]}-{partes[3][4:6]}-{partes[3][6:]}"
-        t = a_grilla(d / "lwir11.tif", tr, n, fn=temp_brillo(ks[d.name[:4]]))
+        # coeficientes del MTL propio de cada escena (A09; scripts/descargar_mtl_noche.py)
+        mtl = (d / "MTL.txt").read_text()
+        assert d.name in mtl, f"MTL ajeno en {d}"
+        k = {"ML": coef(mtl, "RADIANCE_MULT_BAND_10"), "AL": coef(mtl, "RADIANCE_ADD_BAND_10"),
+             "K1": coef(mtl, "K1_CONSTANT_BAND_10"), "K2": coef(mtl, "K2_CONSTANT_BAND_10")}
+        t = a_grilla(d / "lwir11.tif", tr, n, fn=temp_brillo(k))
         validos = np.isfinite(t).mean()
         # filas 158 y 159 se traslapan: por fecha, la que cubre mas de la ventana
         if fecha in regs and regs[fecha][0] >= validos:
             continue
-        r = registro_base(fecha, "03:2x", "Landsat " + d.name[3], "noche", "descargada_noche",
+        hora = re.search(r'SCENE_CENTER_TIME = "(\d\d:\d\d)', mtl).group(1)
+        r = registro_base(fecha, hora, "Landsat " + d.name[3], "noche", "descargada_noche",
                           "L1 temperatura de brillo", d.name, t, tr)
-        r["hora"] = "~03:20"
-        r["nivel_proceso"] = partes[1]
         regs[fecha] = (validos, r)
     return [r for _, r in regs.values()]
 
@@ -215,7 +220,7 @@ def main():
         regs.append(dia(d, tr, n))
     regs.append(dia(next((RAIZ / "datos").glob("LC08_L2SP_233085_20261110_*")), tr, n, desde_tar=True))
     regs += noche(tr, n, area)
-    regs.sort(key=lambda r: (r["fecha"], r["tipo"]))
+    regs.sort(key=lambda r: (r["fecha"], r["tipo"] == "dia"))  # noche (03 UTC) antes que dia (14 UTC), A20
     lava, celdas_lava, por_noche = zona_lava(regs, tr, n)
     print("zona de lava:", celdas_lava, "celdas; celdas sobre umbral por noche:", por_noche)
     out = {"ancho": n, "alto": n, "bounds": bounds, "area": json.loads(area.to_crs(4326).to_json()),
