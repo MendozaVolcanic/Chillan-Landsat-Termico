@@ -1,0 +1,9 @@
+estado inicial fecha: 2026-11-10 | capa activa: ['temp']
+clic en el titulo h1 (texto, control muerto)  pix_dif=0.0000 hash 00b8d443a4->00b8d443a4 campos=[] => SIN CAMBIO
+clic en leyenda "Escala de colores" (texto)   pix_dif=0.0000 hash 00b8d443a4->00b8d443a4 campos=[] => SIN CAMBIO
+clic en "siguiente" (control vivo)            pix_dif=0.0841 hash 00b8d443a4->516c7f7604 campos=['ficha', 'fecha', 'overlays', 'botones', 'sl', 'filaSel', 'miniSel', 'verNube'] => CAMBIO
+fecha antes/despues de siguiente: 2026-11-10 -> 2026-11-11
+clic en "anterior" (control vivo)             pix_dif=0.0841 hash 516c7f7604->00b8d443a4 campos=['ficha', 'fecha', 'overlays', 'botones', 'sl', 'filaSel', 'miniSel', 'verNube'] => CAMBIO
+misma pantalla, dos fotos (ruido)             pix_dif=0.0000 hash 00b8d443a4->00b8d443a4 campos=[] => SIN CAMBIO
+INSTRUMENTO DISTINGUE MUERTO DE VIVO: True
+consola: []

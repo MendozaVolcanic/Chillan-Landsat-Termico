@@ -1,0 +1,24 @@
+FILAS: desincronizadas = []
+FILAS: scrollY tras clic (deberia ser 0): [0, 11]
+MINIS: desincronizadas = []
+SIGUIENTE: secuencia ['2026-09-01', '2026-09-07', '2026-09-08', '2026-09-09', '2026-09-15', '2026-09-16', '2026-09-17', '2026-09-23', '2026-09-24', '2026-09-25', '2026-10-01', '2026-10-02', '2026-10-03', '2026-10-09', '2026-10-10', '2026-10-11', '2026-10-17', '2026-10-18', '2026-10-19', '2026-10-25', '2026-10-26', '2026-10-27', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-10', '2026-11-11', '2026-11-12', '2026-11-18', '2026-11-19', '2026-11-20', '2026-11-27', '2026-11-28', '2026-11-28']
+SIGUIENTE: sl vs posicion []
+SIGUIENTE: desincronizadas []
+DESLIZADOR: [(0.02, '0', '2026-09-01', True), (0.25, '7', '2026-09-23', True), (0.5, '16', '2026-10-17', True), (0.75, '25', '2026-11-10', True), (0.98, '32', '2026-11-28', True)]
+TECLADO en deslizador, 1 flecha derecha: sl 16 -> 18 | fecha 2026-10-17 -> 2026-10-19
+TECLADO en deslizador, 1 flecha izquierda: sl 18 -> 16 | fecha 2026-10-19 -> 2026-10-17
+TECLADO en transparencia, 1 flecha izquierda: op 0.85 -> 0.8 | fecha 2026-10-17 -> 2026-10-11
+TECLADO en radio de area, 1 flecha derecha: area enviada -> lava | fecha 2026-10-11 -> 2026-10-17
+TECLADO en radio del grafico, 1 flecha derecha: serie ambas -> tmax | fecha 2026-10-17 -> 2026-10-18
+CLIC EN GRAFICO al 30%: fecha 2026-10-18 -> 2026-09-25 sync True scrollY 1117 -> 1117
+CLIC EN GRAFICO DE NUBES: fecha 2026-09-25 -> 2026-09-25
+GRAFICO opciones dif: {'ambas-tmax': 0.0144, 'ambas-tmed': 0.0444, 'ambas-anom': 0.0471, 'tmax-tmed': 0.0341, 'anom-tmax': 0.0368, 'anom-tmed': 0.0328}
+antes filtros: fecha 2026-09-08 filas 33 minis 33 slmax 32
+SIN NOCHE: fecha 2026-09-07 filas 10 minis 10 slmax 9 sl 0 sync {'ficha': '2026-09-07', 'fila': '2026-09-07', 'mini': '2026-09-07', 'idx_fila': '1', 'sl': '0', 'nFilasSel': 1, 'ok': True} dif graf 1.0
+  siguiente con solo dia -> 2026-09-15 True
+AMBOS APAGADOS: fecha 2026-09-15 filas 0 minis 0 slmax 0 sl 0 ficha 2026-09-15 de día, 14:34 UTC | Landsat 9 descargada, día | Temperatura máxima en el área: 18.4 °C (± 5.8 °C) | Promedio del área: 6.9 °C · entorno: -0.1 °C | Área despejada: 44 % de nubes.
+  siguiente con ambos apagados -> 2026-09-15
+  deslizador con ambos apagados -> 2026-09-15 sl 0
+SOLO NOCHE: fecha 2026-09-01 filas 23 minis 23 slmax 22 sync {'ficha': '2026-09-01', 'fila': '2026-09-01', 'mini': '2026-09-01', 'idx_fila': '0', 'sl': '0', 'nFilasSel': 1, 'ok': True}
+AMBOS ENCENDIDOS: fecha 2026-09-01 filas 33 slmax 32 sync {'ficha': '2026-09-01', 'fila': '2026-09-01', 'mini': '2026-09-01', 'idx_fila': '0', 'sl': '0', 'nFilasSel': 1, 'ok': True}
+consola: []

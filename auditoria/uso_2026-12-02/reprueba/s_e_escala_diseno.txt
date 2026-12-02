@@ -1,0 +1,23 @@
+ESCALA desde='0' hasta='100': dif vs base 0.0010 | dif barra 0.0000 | inputs 0 100 | overlays [{'src': 'data#100258144', 'op': '0.85'}] | aviso  | consola nueva []
+ESCALA desde='60' hasta='-20': dif vs base 1.0000 | dif barra 0.0000 | inputs 60 -20 | overlays [{'src': 'data#-1856416425', 'op': '0.85'}] | aviso  | consola nueva []
+ESCALA desde='-20' hasta='': dif vs base 1.0000 | dif barra 0.0000 | inputs -20  | overlays [{'src': 'data#-1856416425', 'op': '0.85'}] | aviso  | consola nueva []
+ESCALA desde='' hasta='60': dif vs base 1.0000 | dif barra 0.0000 | inputs  60 | overlays [{'src': 'data#-1856416425', 'op': '0.85'}] | aviso  | consola nueva []
+ESCALA desde='0' hasta='0': dif vs base 1.0000 | dif barra 0.0000 | inputs 0 0 | overlays [{'src': 'data#656639612', 'op': '0.85'}] | aviso  | consola nueva []
+ESCALA desde='5.7' hasta='5.7': dif vs base 1.0000 | dif barra 0.0000 | inputs 5.7 5.7 | overlays [{'src': 'data#656639612', 'op': '0.85'}] | aviso  | consola nueva []
+ESCALA desde='-20' hasta='60': dif vs base 0.8574 | dif barra 0.0000 | inputs -20 60 | overlays [{'src': 'data#-1900486371', 'op': '0.85'}] | aviso  | consola nueva []
+TRANSPARENCIA al minimo: valor 0 dif 0.8545 opacidad overlay [{'src': 'data#-1900486371', 'op': '0'}]
+  tras cambiar de fecha, valor 0 opacidad overlay [{'src': 'data#-687189755', 'op': '0'}]
+TRANSPARENCIA con nubes marcadas, al maximo: overlays [{'src': 'data#-1900486371', 'op': '1'}, {'src': 'data#549189912', 'op': ''}] dif 0.5302
+LECTURA 2026-11-10 capa= ['temp'] -> -36.86779, -71.37886 → 81.7 °C | fila: 2026-11-10 día 14:34 equipo 91.5 4.4 51.7 5.7 85.8 0% 0% 0% 2% 0% 6 53.63%
+LECTURA 2026-11-11 capa= ['temp'] -> -36.86779, -71.37886 → 75.1 °C (temperatura de brillo, sin corregir) | fila: 2026-11-11 noche 03:25 descargada, noche 78.0  27.0 -1.2 79.2 no hay detector   
+LECTURA 2026-09-23 capa= ['temp'] -> -36.86779, -71.37886 → -53.7 °C (marcada como nube) | fila: 2026-09-23 día 14:34 equipo -53.2 9.3 -53.8 -57.7 4.5 100% 0% 100% 0% 0% 0 100%
+LECTURA con capa infrarrojo (09-23): -36.86779, -71.37886 → -53.7 °C (marcada como nube)
+LECTURA con solo mapa (09-23): -36.86779, -71.37869 → -53.6 °C (marcada como nube)
+LECTURA fuera de la ventana Landsat: -36.86779, -71.44289 → fuera de la imagen
+TITULOS herramientas dibujo: ['Dibujar un polígono', 'Dibujar un rectángulo', 'Editar el área']
+TOOLTIP al dibujar: ['Haz clic para empezar el polígono.'] | acciones ['Terminar / Terminar el dibujo', 'Borrar último punto / Borrar el último punto', 'Cancelar / Cancelar el dibujo']
+DISENO 1366x768: {"vw": 1366, "vh": 768, "docW": 1366, "docH": 6759, "scrollers": [], "fuera": [], "mapa": [0, 120, 966, 747], "panel": [966, 70, 400, 797], "barra": [0, 70, 966, 50], "ficha": [982, 119, 368, 116], "lectura": [993, 756, 346, 32], "op": [1151, 794, 186, 16], "galeria": [18, 1010, 1330, 1184], "tabla": [1330]}
+  consola []
+DISENO 1920x1080: {"vw": 1920, "vh": 1080, "docW": 1920, "docH": 6291, "scrollers": [], "fuera": [], "mapa": [0, 120, 1520, 747], "panel": [1520, 70, 400, 797], "barra": [0, 70, 1520, 50], "ficha": [1536, 119, 368, 116], "lectura": [1547, 756, 346, 32], "op": [1705, 794, 186, 16], "galeria": [18, 1010, 1884, 749], "tabla": [1884]}
+  consola []
+consola total escala: []

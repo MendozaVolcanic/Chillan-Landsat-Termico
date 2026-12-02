@@ -1,0 +1,32 @@
+EQUIPO info: El área tiene 113 celdas de 30 × 30 m (≈ 10.2 hectáreas). | dibujos 1
+  fila 11-10: [['2026-11-10', 'día 14:34', 'equipo', '91.5', '4.4', '51.7', '5.7', '85.8', '0%', '0%', '0%', '2%', '0%', '6', '53.63%']]
+LAVA info: El área tiene 216 celdas de 30 × 30 m (≈ 19.4 hectáreas). | dibujos 1
+  equipo -> lava: filas distintas 32/33, galeria texto distinto 17/33, dif graf 0.0143, dif galeria img 0.0861893978587644
+  fila 11-10: [['2026-11-10', 'día 14:34', 'equipo', '91.5', '4.4', '42.4', '5.7', '85.8', '1%', '17%', '0%', '3%', '3%', '6', '53.63%']]
+radio manual deshabilitado antes de dibujar: True
+POLIGONO 1 info: El área tiene 1166 celdas de 30 × 30 m (≈ 104.9 hectáreas). | area manual | dibujos 1
+  lava -> poligono1: filas distintas 33/33, galeria texto distinto 32/33, dif graf 0.0465, dif galeria img 0.08124411612542089
+POLIGONO 2 info: El área tiene 297 celdas de 30 × 30 m (≈ 26.7 hectáreas). | dibujos 1
+  poligono1 -> poligono2: filas distintas 33/33, galeria texto distinto 33/33, dif graf 0.0540, dif galeria img tam distinto
+RECTANGULO info: El área tiene 420 celdas de 30 × 30 m (≈ 37.8 hectáreas). | dibujos 1
+  poligono2 -> rectangulo: filas distintas 33/33, galeria texto distinto 32/33, dif graf 0.0425, dif galeria img tam distinto
+RECTANGULO DIMINUTO info: El área tiene 1 celdas de 30 × 30 m (≈ 0.1 hectáreas). | area manual | dibujos 1
+RECT EN EL BORDE info: El área tiene 350 celdas de 30 × 30 m (≈ 31.5 hectáreas). 550 celdas del área quedan fuera de la imagen y no se usan. | ficha 2026-11-10 de día, 14:34 UTC | Landsat 8 equipo | Temperatura máxima en el área: 16.4 °C (± 6.0 °C) | Promedio del área: 10.6 °C · entorno: 5.7 °C | ⚠ La celda más caliente está marcada como nube o bo
+VUELTA AL EQUIPO: equipo -> equipo_de_nuevo: filas distintas 0/33, galeria texto distinto 0/33, dif graf 0.0000, dif galeria img 0.0 | info El área tiene 113 celdas de 30 × 30 m (≈ 10.2 hectáreas).
+OTRA VEZ MANUAL info: El área tiene 350 celdas de 30 × 30 m (≈ 31.5 hectáreas). 550 celdas del área quedan fuera de la imagen y no se usan. | dibujos 1
+MODO EDICION, acciones visibles: ['Guardar', 'Cancelar']
+Boton borrar existe: 0
+SIN NUBE: sinNube_off -> sinNube_on: filas distintas 9/33, galeria texto distinto 5/33, dif graf 0.0544, dif galeria img tam distinto
+    ['2026-09-07', 'día 14:34', 'descargada, día', '11.1', '6.2', '0.1', '-4.2', '15.3', '20%'] => ['2026-09-07', 'día 14:34', 'descargada, día', '-0.1', '6.3', '-6.1', '-4.2', '4.1', '20%']
+    ['2026-09-15', 'día 14:34', 'descargada, día', '18.4', '5.8', '6.9', '-0.1', '18.5', '4%'] => ['2026-09-15', 'día 14:34', 'descargada, día', '18.4', '5.8', '4.7', '-0.1', '18.5', '4%']
+    ['2026-09-23', 'día 14:34', 'equipo', '-53.2', '9.3', '-53.8', '-57.7', '4.5', '100%'] => ['2026-09-23', 'día 14:34', 'equipo', '', '', '', '-57.7', '', '100%']
+    ['2026-10-01', 'día 14:34', 'equipo', '-43.9', '8.6', '-44.3', '-37.0', '-6.9', '100%'] => ['2026-10-01', 'día 14:34', 'equipo', '', '', '', '-37.0', '', '100%']
+    ['2026-10-09', 'día 14:34', 'equipo', '-8.6', '6.8', '-10.6', '-9.3', '0.7', '100%'] => ['2026-10-09', 'día 14:34', 'equipo', '', '', '', '-9.3', '', '100%']
+    ['2026-10-17', 'día 14:34', 'equipo', '77.7', '4.4', '28.9', '0.6', '77.1', '3%'] => ['2026-10-17', 'día 14:34', 'equipo', '77.7', '4.4', '29.5', '0.6', '77.1', '3%']
+    ['2026-10-25', 'día 14:34', 'equipo', '73.8', '5.0', '29.3', '0.5', '73.3', '0%'] => ['2026-10-25', 'día 14:34', 'equipo', '73.8', '5.0', '27.2', '0.5', '73.3', '0%']
+    ['2026-11-02', 'día 14:34', 'equipo', '95.0', '4.8', '30.5', '0.5', '94.5', '23%'] => ['2026-11-02', 'día 14:34', 'equipo', '95.0', '4.8', '50.5', '0.5', '94.5', '23%']
+    ['2026-11-18', 'día 14:34', 'equipo', '26.2', '5.7', '6.2', '0.8', '25.4', '82%'] => ['2026-11-18', 'día 14:34', 'equipo', '', '', '', '0.8', '', '82%']
+COLOR REAL + NUBES y paso a noche: 2026-09-08 | botones [('temp', 'act', ''), ('rgb', '', ''), ('swir', '', ''), ('nada', '', '')] | overlays [{'src': 'data#632271494', 'op': '0.85'}] | aviso: De noche no hay luz: no existe imagen en color real para esta pasada. Prueba «Temperatura» o «Falso color infrarrojo». Se muestra la temperatura. De noche no hay detector de nubes. | verNube {'checked': True, 'dis': True, 'title': 'De noche no hay detector de nubes'}
+  dos noches despues y de vuelta a dia: 2026-09-15 | overlays [{'src': 'img/2026-09-15_rgb.png', 'op': '0.85'}, {'src': 'data#915938766', 'op': ''}] | aviso: 
+consola: ['[warning] Deprecated use of _flat, please use L.LineUtil.isFlat instead.']
+ARCHIVOS ['descargas/equipo_area_enviada.geojson', 'descargas/equipo_chillan_landsat_enviada.csv', 'descargas/lava_area_lava.geojson', 'descargas/lava_chillan_landsat_lava.csv', 'descargas/pol1_area_manual.geojson', 'descargas/pol1_chillan_landsat_manual.csv', 'descargas/rect_chillan_landsat_manual.csv', 'descargas/rect_area_manual.geojson', 'descargas/sinnube_chillan_landsat_enviada.csv']
