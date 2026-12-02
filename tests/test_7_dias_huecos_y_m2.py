@@ -44,7 +44,7 @@ def test_areas_en_metros_cuadrados(pagina):
     for f in noches[-2:]:
         ir_fila(pagina, f)
         ficha = pagina.inner_text('#ficha')
-        m = re.search(r'zona caliente: (\d+) celdas, ([\d.]+) m²', ficha)
+        m = re.search(r'zona caliente[^:]*: (\d+) celdas, ([\d.]+) m²', ficha)
         print(f, m.group(0) if m else ficha)
         assert m, f'la ficha del {f} no da la zona caliente en m²: {ficha!r}'
         n, area = int(m.group(1)), m.group(2)
