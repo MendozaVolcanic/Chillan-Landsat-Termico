@@ -1,6 +1,35 @@
 # Estado del proyecto (traspaso)
 
-## 2026-12-02, sesión 2, tercera parte: comprensión
+## 2026-12-02, sesión 2, cuarta parte: pruebas nuevas y segunda revisión de comprensión
+
+**Verificado:** 27 de 27 pruebas (19 previas y 8 nuevas para los defectos que encontró Nicolás usando la página). Cada prueba nueva dio rojo contra la versión con su defecto (`tests/LINEA_BASE_ROJA_2.txt`). Una corrida dio «1 error» transitorio y la siguiente pasó entera: vigilar si se repite.
+
+**Corregido de la segunda revisión** (`auditoria/comprension2_2026-12-02/INFORME_COMPRENSION_2.md`, 25 hallazgos):
+- **D01:** el umbral de nube sobre el área bajó de 50 a 25 %. Con un área dibujada, el 18-nov tenía 38 % de nube y quedaba lleno.
+- **D02:** la línea se corta tras más de 16 días sin pasada válida.
+- **D03, D07, D17:** inicio del calor y del flujo por separado, y por qué la zona fija es más chica que la del 27-nov.
+- **D04, D05, D06:** columnas nuevas en el archivo (tipo de temperatura, pasada con nubes, celdas calientes).
+- **D10, D11, D16, D19:** filas con nubes en gris, celular, eje en día-mes.
+- **Pedidos de Nicolás:** opción de día y noche en una sola línea, opción de ocultar las pasadas con nubes, y fechas cada 5 días en el eje.
+
+**Pendientes de la segunda revisión, sin hacer:**
+- **D08:** la baja del 28-nov (escena preliminar) sin referencia de variación normal.
+- **D09:** el 10-oct se llama «débil», pero la onda corta lo ve claro.
+- **D12:** «Marcar nubes» pinta todo el 7-sep como nubes altas.
+- **D13:** sin incertidumbre para la noche ni para el área caliente.
+- **D14:** el 7-sep tiene veredictos distintos según la vista.
+- **D15:** el gráfico de nubes marca 81 % el día del máximo (2-nov).
+- **D18:** en «Temperatura», un día cubierto parece mostrar el terreno.
+- **D20:** textos largos.
+- **D21:** punto decimal en la tabla y coma en la ficha.
+- **D22:** enlaces que nombran un archivo y abren una carpeta.
+- **D23:** «35 escenas».
+- **D24:** explicaciones solo en texto emergente.
+- **D25:** encabezado del archivo.
+
+**Umbrales que son juicio, no medición:** nube ≥ 25 % del área para un día hueco; corte de línea a los 16 días; noche nublada si el terreno se enfría menos de 5 °C/km (este sí se midió, con 23 noches).
+
+## 2026-12-02, sesión 2, tercera parte: comprensión (histórico)
 
 **Verificado en el sitio publicado** (commit `e219a42`): 19 de 19 pruebas contra el sitio público. El gráfico se revisó en una captura.
 
