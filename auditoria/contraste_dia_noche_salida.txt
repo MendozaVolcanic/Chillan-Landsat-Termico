@@ -1,35 +1,35 @@
-2026-09-01 noche entorno  -22.9  dispersion P75-P25   4.9  max-mediana   14.1
-2026-09-07 dia   entorno   -4.2  dispersion P75-P25   4.0  max-mediana   15.7
-2026-09-08 noche entorno  -10.1  dispersion P75-P25   3.5  max-mediana   10.0
-2026-09-09 noche entorno  -11.8  dispersion P75-P25   5.5  max-mediana   11.0
-2026-09-15 dia   entorno   -0.1  dispersion P75-P25   1.4  max-mediana   18.8
-2026-09-16 noche entorno   -4.4  dispersion P75-P25   3.4  max-mediana   10.1
-2026-09-17 noche entorno   -5.5  dispersion P75-P25   2.8  max-mediana   10.4
-2026-09-23 dia   entorno  -57.7  dispersion P75-P25   3.0  max-mediana    4.5
-2026-09-24 noche entorno  -34.7  dispersion P75-P25   1.3  max-mediana    1.1
-2026-09-25 noche entorno  -14.0  dispersion P75-P25   5.7  max-mediana    7.0
-2026-10-01 dia   entorno  -37.0  dispersion P75-P25   6.1  max-mediana   11.2
-2026-10-02 noche entorno  -20.2  dispersion P75-P25   5.5  max-mediana   14.6
-2026-10-03 noche entorno  -15.9  dispersion P75-P25   4.3  max-mediana    9.5
-2026-10-09 dia   entorno   -9.3  dispersion P75-P25   5.0  max-mediana   13.5
-2026-10-10 noche entorno   -5.6  dispersion P75-P25   2.9  max-mediana   16.2
-2026-10-11 noche entorno  -21.6  dispersion P75-P25   1.7  max-mediana   10.0
-2026-10-17 dia   entorno    0.6  dispersion P75-P25   2.5  max-mediana   77.1
-2026-10-18 noche entorno   -7.1  dispersion P75-P25   3.1  max-mediana   86.1
-2026-10-19 noche entorno  -33.0  dispersion P75-P25   3.4  max-mediana    9.7
-2026-10-25 dia   entorno    0.5  dispersion P75-P25   2.3  max-mediana   73.3
-2026-10-26 noche entorno   -2.8  dispersion P75-P25   2.5  max-mediana   65.6
-2026-10-27 noche entorno   -5.0  dispersion P75-P25   4.5  max-mediana   77.4
-2026-11-02 dia   entorno    0.5  dispersion P75-P25   2.2  max-mediana   94.5
-2026-11-03 noche entorno   -9.1  dispersion P75-P25   2.2  max-mediana   10.0
-2026-11-04 noche entorno   -7.0  dispersion P75-P25   2.3  max-mediana    5.9
-2026-11-10 dia   entorno    5.7  dispersion P75-P25   6.5  max-mediana   85.8
-2026-11-11 noche entorno   -1.2  dispersion P75-P25   2.9  max-mediana   79.2
-2026-11-12 noche entorno   -1.4  dispersion P75-P25   3.0  max-mediana   79.3
-2026-11-18 dia   entorno    0.8  dispersion P75-P25   6.7  max-mediana   25.4
-2026-11-19 noche entorno  -32.5  dispersion P75-P25   2.6  max-mediana    4.2
-2026-11-20 noche entorno   -8.4  dispersion P75-P25   2.3  max-mediana    9.4
-2026-11-27 noche entorno   -0.2  dispersion P75-P25   4.6  max-mediana   69.2
-2026-11-28 noche entorno   -0.4  dispersion P75-P25   4.9  max-mediana   54.3
-dia n = 8 dispersion mediana 3.2 rango 1.4 a 6.7
-noche n = 20 dispersion mediana 3.2 rango 1.7 a 5.7
+2026-09-01 noche NUBE entorno  -22.9  dispersion P75-P25   4.9  max-mediana   14.1
+2026-09-07 dia        entorno   -4.2  dispersion P75-P25   3.8  max-mediana   15.7
+2026-09-08 noche      entorno  -10.1  dispersion P75-P25   3.5  max-mediana   10.0
+2026-09-09 noche      entorno  -11.8  dispersion P75-P25   5.5  max-mediana   11.0
+2026-09-15 dia        entorno   -0.1  dispersion P75-P25   1.4  max-mediana   18.8
+2026-09-16 noche      entorno   -4.4  dispersion P75-P25   3.4  max-mediana   10.1
+2026-09-17 noche      entorno   -5.5  dispersion P75-P25   2.8  max-mediana   10.4
+2026-09-23 dia   NUBE entorno  -57.7  (sin celdas despejadas)
+2026-09-24 noche NUBE entorno  -34.7  dispersion P75-P25   1.3  max-mediana    1.1
+2026-09-25 noche NUBE entorno  -14.0  dispersion P75-P25   5.7  max-mediana    7.0
+2026-10-01 dia   NUBE entorno  -37.0  (sin celdas despejadas)
+2026-10-02 noche NUBE entorno  -20.2  dispersion P75-P25   5.5  max-mediana   14.6
+2026-10-03 noche NUBE entorno  -15.9  dispersion P75-P25   4.3  max-mediana    9.5
+2026-10-09 dia   NUBE entorno   -9.3  dispersion P75-P25   2.6  max-mediana    4.7
+2026-10-10 noche      entorno   -5.6  dispersion P75-P25   2.9  max-mediana   16.2
+2026-10-11 noche NUBE entorno  -21.6  dispersion P75-P25   1.7  max-mediana   10.0
+2026-10-17 dia        entorno    0.6  dispersion P75-P25   1.8  max-mediana   77.3
+2026-10-18 noche      entorno   -7.1  dispersion P75-P25   3.1  max-mediana   86.1
+2026-10-19 noche NUBE entorno  -33.0  dispersion P75-P25   3.4  max-mediana    9.7
+2026-10-25 dia        entorno    0.5  dispersion P75-P25   1.2  max-mediana   73.5
+2026-10-26 noche      entorno   -2.8  dispersion P75-P25   2.5  max-mediana   65.6
+2026-10-27 noche      entorno   -5.0  dispersion P75-P25   4.5  max-mediana   77.4
+2026-11-02 dia        entorno    0.5  dispersion P75-P25   1.6  max-mediana   94.5
+2026-11-03 noche NUBE entorno   -9.1  dispersion P75-P25   2.2  max-mediana   10.0
+2026-11-04 noche NUBE entorno   -7.0  dispersion P75-P25   2.3  max-mediana    5.9
+2026-11-10 dia        entorno    5.7  dispersion P75-P25   3.8  max-mediana   89.1
+2026-11-11 noche      entorno   -1.2  dispersion P75-P25   2.9  max-mediana   79.2
+2026-11-12 noche      entorno   -1.4  dispersion P75-P25   3.0  max-mediana   79.3
+2026-11-18 dia        entorno    0.8  dispersion P75-P25   9.5  max-mediana   21.2
+2026-11-19 noche NUBE entorno  -32.5  dispersion P75-P25   2.6  max-mediana    4.2
+2026-11-20 noche NUBE entorno   -8.4  dispersion P75-P25   2.3  max-mediana    9.4
+2026-11-27 noche      entorno   -0.2  dispersion P75-P25   4.6  max-mediana   69.2
+2026-11-28 noche      entorno   -0.4  dispersion P75-P25   4.9  max-mediana   54.3
+dia n = 7 dispersion mediana 1.8 rango 1.2 a 9.5
+noche n = 12 dispersion mediana 3.2 rango 2.5 a 5.5

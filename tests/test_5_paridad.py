@@ -94,7 +94,9 @@ def recalcular(D):
             pc = [f'{js_round(100 * int(((q >> b) & 1).sum()) / q.size)}%' if q.size else '' for b in range(5)]
             fila.update(nube=pc[0], cirro=pc[1], sombra=pc[2], nieve=pc[3], borde=pc[4], sat=str(int(((q >> 5) & 1).sum())))
         else:
-            fila.update(nube='no hay detector', cirro='', sombra='', nieve='', borde='', sat='')
+            # de noche no hay detector de USGS: la tabla marca la nubosidad estimada por el relieve
+            nub = 'probable nube (relieve)' if e.get('gradiente_altitud', -99) > -5 else 'despejada (relieve)'
+            fila.update(nube=nub, cirro='', sombra='', nieve='', borde='', sat='')
         filas[(e['fecha'], e['tipo'])] = fila
     return len(cel), filas
 
