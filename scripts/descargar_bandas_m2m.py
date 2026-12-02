@@ -5,9 +5,9 @@ Dos usos:
   los mismos nombres que descargar_pc.py, en datos_pc/, para que el generador
   la trate igual que las demas.
 - noche: bandas 5, 6 y 7 (OLI) de las nocturnas L1. De noche no hay luz solar
-  reflejada: lo unico que emite en el infrarrojo de onda corta (1,6 y 2,2 um) es
-  material a cientos de grados. Por eso el SWIR nocturno muestra solo lo
-  incandescente.
+  reflejada, asi que en el infrarrojo de onda corta (1,6 y 2,2 um) solo se ven
+  fuentes de calor intensas, como lava o fuego (USGS EROS, 13-abr-2026; Blackett
+  2014, doi:10.3390/rs6032282).
 
 Usa el token M2M de Landsat-v1 (.env cargado en el entorno), nunca contrasena.
 Uso:
