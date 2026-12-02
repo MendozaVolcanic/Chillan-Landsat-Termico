@@ -27,7 +27,8 @@ def test_dias_huecos_exactos_con_el_poligono_del_equipo(pagina):
     ir_fila(pagina, '2026-09-07')
     ficha = pagina.inner_text('#ficha')
     print(ficha)
-    assert 'la nube cubre poco del área' in ficha, f'la ficha del 2026-09-07 no dice que la nube cubre poco del area: {ficha!r}'
+    # desde el 2-dic el 7-sep tiene revision visual (despejado): la ficha lo declara en vez del aviso de la mascara
+    assert 'Revisado a ojo' in ficha and 'sin nube' in ficha, f'la ficha del 2026-09-07 no declara la revision visual: {ficha!r}'
     assert '⚠' not in ficha, f'la ficha del 2026-09-07 avisa como si el dato no sirviera: {ficha!r}'
     for f in HUECOS:
         ir_fila(pagina, f)
