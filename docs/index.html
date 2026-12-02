@@ -111,7 +111,7 @@ code{background:#222;padding:0 3px}
 <canvas id="graf" class="g" width="1400" height="260" style="height:260px"></canvas>
 <div class="fila" style="justify-content:flex-end;margin-top:4px"><button id="bajarGraf">Descargar el gráfico (PNG)</button></div>
 <h2>Nubes sobre el área: <span class="nomArea"></span>, en cada pasada de día</h2>
-<canvas id="grafNube" class="g" width="1400" height="150" style="height:150px"></canvas>
+<canvas id="grafNube" class="g" width="1400" height="190" style="height:190px"></canvas>
 <div class="fila" style="justify-content:flex-end;margin-top:4px"><button id="bajarGrafNube">Descargar el gráfico de nubes (PNG)</button></div>
 
 <h2>Tabla de todas las pasadas (área: <span class="nomArea"></span>)</h2>
@@ -236,6 +236,7 @@ $('tb').innerHTML+=visibles.map(i=>{const e=ESC[i],s=stats[i];return`<tr data-i=
 [...$('tb').children].forEach(r=>r.onclick=()=>{ir(+r.dataset.i);window.scrollTo({top:0,behavior:'smooth'})})}
 function ejeX(c,pl,pr){const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);return f=>pl+(Date.parse(f)-t0)/(t1-t0)*(c.width-pl-pr)}
 // mas de 16 dias sin una pasada valida: la linea se corta, porque no hay medicion entre medio
+function leyenda(x,it,x0,y){x.font='13px sans-serif';x.textBaseline='middle';let xx=x0;it.forEach(([t,cl,tx])=>{x.strokeStyle=x.fillStyle=cl;x.lineWidth=2;if(t==='pto'){x.beginPath();x.arc(xx+5,y,5,0,7);x.fill();xx+=14}else if(t==='hue'){x.beginPath();x.arc(xx+5,y,5,0,7);x.stroke();xx+=14}else if(t==='lin'){x.beginPath();x.moveTo(xx,y);x.lineTo(xx+18,y);x.stroke();xx+=24}else if(t==='cua'){x.fillRect(xx,y-5,10,10);xx+=15}x.lineWidth=1;x.fillStyle='#ccc';x.fillText(tx,xx,y);xx+=x.measureText(tx).width+22});x.textBaseline='alphabetic'}
 const salto=(a,b)=>(Date.parse(ESC[b].fecha)-Date.parse(ESC[a].fecha))/864e5>16;
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
 function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=58,pr=14,pt=24,pb=26,franja=26;x.clearRect(0,0,W,H);
@@ -257,19 +258,19 @@ if(!conValor&&!ocultar){x.fillStyle='#1d1d1d';x.fillRect(pl,yb,W-pl-pr,franja);x
 (conValor?[]:malas).forEach(i=>{const cl=ESC[i].tipo==='dia'?'#ffb347':'#8ab4ff';x.beginPath();x.arc(X(ESC[i].fecha),yb+franja/2,i===cur?7:5,0,7);x.strokeStyle=cl;x.lineWidth=2;x.stroke();x.lineWidth=1;if(i===cur){x.strokeStyle='#fff';x.stroke()}});
 const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);x.strokeStyle='#2c2c2c';x.font='13px sans-serif';
 for(let t=t0;t<=t1;t+=86400000){const d=new Date(t);if([1,5,10,15,20,25].includes(d.getUTCDate())){const xx=X(d.toISOString().slice(0,10));x.fillStyle='#999';x.fillText(d.getUTCDate()+'-'+MES[d.getUTCMonth()],xx-14,H-8);x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,H-pb);x.stroke()}}
-x.font='13px sans-serif';x.fillStyle='#ffb347';x.fillText('naranjo: de día',pl+6,15);x.fillStyle='#8ab4ff';x.fillText('azul: de noche',pl+115,15);x.fillStyle='#ccc';x.fillText((sel==='tmed'?'':'● línea continua: '+(sel==='anom'?'píxel máximo menos el entorno':'máximo (píxel más caliente)')+'   ')+(series.includes('tmed')?'■ línea cortada: promedio del área   ':'')+($('nubOcultar').checked?'pasadas con nubes ocultas':$('nubConValor').checked?'○ hueco: pasada con nubes (valor de la nube o atenuado; no se une a la curva)':'○ franja de abajo: pasadas con nubes, sin temperatura del suelo'),pl+225,15);
+const it=[['pto','#ffb347','día'],['pto','#8ab4ff','noche']];if(sel!=='tmed')it.push(['lin','#bbb',sel==='anom'?'máximo sobre el entorno':'máximo (celda más caliente)']);if(series.includes('tmed'))it.push(['cua','#bbb','promedio del área']);if(!$('nubOcultar').checked)it.push(['hue','#bbb',$('nubConValor').checked?'con nubes (valor de la nube o atenuado)':'con nubes (franja de abajo)']);leyenda(x,it,pl+6,14);
 c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b=vis[0],bd=1e9;vis.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined){ir(b);window.scrollTo({top:0,behavior:'smooth'})}};
 grafNube(pl,pr)}
-function grafNube(pl,pr){const c=$('grafNube'),x=c.getContext('2d'),W=c.width,H=c.height,pt=24,pb=8,h=H-pt-pb,Y=v=>pt+h-v/100*h,X=ejeX(c,pl,pr);x.clearRect(0,0,W,H);
+function grafNube(pl,pr){const c=$('grafNube'),x=c.getContext('2d'),W=c.width,H=c.height,pt=36,pb=24,h=H-pt-pb,Y=v=>pt+h-v/100*h,X=ejeX(c,pl,pr);x.clearRect(0,0,W,H);{const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);x.font='13px sans-serif';x.strokeStyle='#2c2c2c';for(let t=t0;t<=t1;t+=86400000){const d=new Date(t);if([1,5,10,15,20,25].includes(d.getUTCDate())){const xx=X(d.toISOString().slice(0,10));x.fillStyle='#999';x.fillText(d.getUTCDate()+'-'+MES[d.getUTCMonth()],xx-14,H-6);x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,H-pb);x.stroke()}}}
 x.font='13px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';[0,50,100].forEach(v=>{x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+'%',6,Y(v)+4)});
-x.fillStyle='#ddd';x.fillText('Rojo: nube sobre el área. Naranjo, encima: borde de nube. Celeste: nubes altas delgadas. El número es nube más borde. De noche USGS no detecta nubes (marca gris; ver la ficha).',pl+6,15);
+leyenda(x,[['cua','#e74c3c','nube'],['cua','#f39c12','borde de nube'],['cua','rgba(90,200,250,.85)','nubes altas delgadas'],['cua','#555','noche: USGS no detecta nubes'],['txt','#bbb','número: nube + borde, en % del área']],pl+6,14);
 c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b,bd=1e9;visibles.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined){ir(b);window.scrollTo({top:0,behavior:'smooth'})}};
 visibles.forEach(i=>{const s=stats[i],xx=X(ESC[i].fecha);
 if(s.nube===null){x.fillStyle='#555';x.fillRect(xx-1,Y(6),2,6*h/100);return}
 x.fillStyle='#e74c3c';x.fillRect(xx-7,Y(s.nube),14,s.nube/100*h);
 x.fillStyle='#f39c12';x.fillRect(xx-7,Y(s.nube+s.borde),14,s.borde/100*h);
 x.fillStyle='rgba(90,200,250,.85)';x.fillRect(xx+8,Y(s.cirro),5,s.cirro/100*h);
-x.fillStyle=i===cur?'#fff':'#ddd';x.fillText(`${s.nube+s.borde}%`,xx-12,Math.max(pt+12,Y(s.nube+s.borde)-3))})}
+x.fillStyle=i===cur?'#fff':'#ddd';x.fillText(`${s.nube+s.borde}%`,xx-12,Y(s.nube+s.borde)-4)})}
 function cargarImg(src){if(!IMG[src]){IMG[src]=new Image();IMG[src].src=src}return IMG[src]}
 // galeria: recorte de la imagen de cada fecha alrededor del area, con su contorno
 function galeria(){const g=$('galeria');const rs=anillos();if(!rs.length){g.innerHTML='';return}
@@ -347,14 +348,14 @@ $('escAuto').onchange=pintar;
 document.querySelectorAll('input[name=serie]').forEach(x=>x.onchange=graf);
 $('nubConValor').onchange=graf;
 // PNG del grafico: fondo oscuro (el canvas no lo tiene), titulo con el area y la opcion elegida, y fuente
-function bajarPng(id,titulo,nombre,sub){const c=$(id),m=sub?62:40,o=document.createElement('canvas');o.width=c.width;o.height=c.height+m+22;const x=o.getContext('2d');
+function bajarPng(id,titulo,nombre,sub,pie){const c0=cur;cur=-1;graf();const c=$(id),m=sub?62:40,o=document.createElement('canvas');o.width=c.width;o.height=c.height+m+22;const x=o.getContext('2d');
 x.fillStyle='#151515';x.fillRect(0,0,o.width,o.height);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(titulo,12,24);if(sub){x.fillStyle='#ccc';x.font='13px sans-serif';x.fillText(sub,12,46)}
-x.drawImage(c,0,m);x.fillStyle='#999';x.font='12px sans-serif';x.fillText('Landsat 8/9, USGS. De día: temperatura de superficie (nivel 2); de noche: temperatura de brillo (nivel 1, sin corregir). '+location.href.split('#')[0],12,o.height-7);
+x.drawImage(c,0,m);x.fillStyle='#999';x.font='12px sans-serif';x.fillText((pie||'Landsat 8/9, USGS. De día: temperatura de superficie (nivel 2); de noche: temperatura de brillo (nivel 1, sin corregir).')+' '+location.href.split('#')[0],12,o.height-7);cur=c0;graf();
 const a=document.createElement('a');a.href=o.toDataURL('image/png');a.download=nombre;a.click()}
 const SUB_SERIE={ambas:'Cada punto es una pasada del satélite. Máximo: la celda más caliente del área; promedio: la media de las celdas del área. En °C; fechas en UTC.',tmax:'Cada punto es una pasada del satélite: temperatura de la celda más caliente del área, en °C. Fechas en UTC.',tmed:'Cada punto es una pasada del satélite: temperatura promedio de las celdas del área, en °C. Fechas en UTC.',anom:'Cada punto es una pasada del satélite: cuántos °C supera la celda más caliente del área a la mediana de los 10 km alrededor. Fechas en UTC.'};
 const TIT_SERIE={ambas:'temperatura máxima y promedio',tmax:'temperatura máxima',tmed:'temperatura promedio',anom:'temperatura máxima sobre el entorno'};
 $('bajarGraf').onclick=()=>{const k=document.querySelector('input[name=serie]:checked').value;bajarPng('graf',`Nevados de Chillán: ${TIT_SERIE[k]} del cráter, Landsat 8/9, septiembre a noviembre de 2026`,`chillan_grafico_${areaActual()}_${k}.png`,SUB_SERIE[k])};
-$('bajarGrafNube').onclick=()=>bajarPng('grafNube','Nevados de Chillán: nubes sobre el cráter, pasadas de día de Landsat 8/9, septiembre a noviembre de 2026',`chillan_nubes_${areaActual()}.png`,'Porcentaje de las celdas del área que el detector de USGS marca como nube (rojo), borde de nube (naranjo) y nubes altas delgadas (celeste). Fechas en UTC.');$('nubOcultar').onchange=graf;$('juntos').onchange=graf;
+$('bajarGrafNube').onclick=()=>bajarPng('grafNube','Nevados de Chillán: nubes sobre el cráter, pasadas de día de Landsat 8/9, septiembre a noviembre de 2026',`chillan_nubes_${areaActual()}.png`,'Porcentaje de las celdas del área que el detector de USGS marca como nube (rojo), borde de nube (naranjo) y nubes altas delgadas (celeste). Fechas en UTC.','Landsat 8/9, USGS, máscara de nubes QA_PIXEL (nivel 2). De noche no hay detector de nubes.');$('nubOcultar').onchange=graf;$('juntos').onchange=graf;
 $('sinNube').onchange=calcular;
 $('op').oninput=()=>capa&&capa.setOpacity(+$('op').value);
 document.querySelectorAll('.filtro').forEach(x=>x.onchange=()=>{tabla();galeria();$('sl').max=Math.max(0,visibles.length-1);if(!visibles.includes(cur)&&visibles.length)cur=visibles[0];ir(cur);contarBajar()});
