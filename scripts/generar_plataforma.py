@@ -20,7 +20,15 @@ Temperatura:
   coeficientes del MTL propio de cada escena (scripts/descargar_mtl_noche.py).
   Sin correccion atmosferica: no comparar en absoluto con el dia.
 
-Nubosidad (solo dia; la mascara nocturna de USGS no se usa, ver README): bits de QA_PIXEL,
+Nubosidad de noche: la mascara QA_PIXEL nocturna de USGS viene vacia (todas las
+celdas validas en 0, auditoria/nubes_noche/INFORME.md), asi que no sirve. Se usa el
+gradiente de temperatura con la altitud (campo gradiente_altitud, C/km, modelo de
+elevacion Copernicus GLO-30): con cielo despejado el terreno se enfria con la
+altura (-5,8 a -9,6 C/km en las 12 noches claras); bajo una capa de nubes el
+satelite mide el tope de la nube y la relacion desaparece (-3,9 a +2,9 C/km).
+Ninguna noche cae en el hueco; el visor marca nublada si el gradiente es > -5.
+
+Nubosidad de dia: bits de QA_PIXEL,
 separados porque significan cosas distintas sobre un volcan:
   bit 3 nube, bit 2 cirro, bit 4 sombra de nube, bit 5 nieve.
 La sombra se reporta aparte porque el algoritmo confunde lava y roca oscura con
@@ -46,6 +54,9 @@ DOCS = RAIZ / "docs"
 MEDIA_M = 5_000  # media ventana en metros de terreno
 PIX_M = 30.0
 DST = "EPSG:3857"
+DEM_URL = ("https://copernicus-dem-30m.s3.amazonaws.com/Copernicus_DSM_COG_10_S37_00_W072_00_DEM/"
+           "Copernicus_DSM_COG_10_S37_00_W072_00_DEM.tif")
+GRADIENTE_EXCLUIR_C = 15.0  # celdas mas de 15 C sobre la mediana (el crater) no entran a la recta
 EQUIPO = {"2026-09-23", "2026-10-01", "2026-10-09", "2026-10-17", "2026-10-25",
           "2026-11-02", "2026-11-10", "2026-11-18"}
 
@@ -192,6 +203,26 @@ LAVA_UMBRAL_C = 15.0   # exceso sobre la mediana de la ventana, de noche
 LAVA_MIN_NOCHES = 2
 
 
+def gradiente_altitud(regs, tr, n):
+    """Pendiente de la temperatura contra la altitud (C/km) en cada pasada de noche.
+
+    Por que: de noche no hay detector de nubes. Con cielo despejado el terreno se
+    enfria con la altura; si una nube tapa el volcan, el satelite mide su tope y
+    esa relacion se pierde. El crater (celdas > mediana + 15 C) se excluye para
+    que la actividad no tuerza la recta. Verificado por otro camino en
+    auditoria/nubes_noche/verificacion_independiente.py (diferencia < 0,05 C/km).
+    """
+    dem = a_grilla(DEM_URL, tr, n, nearest=False).ravel()
+    for r in regs:
+        if r["tipo"] != "noche":
+            continue
+        t = np.frombuffer(base64.b64decode(r["temp"]), dtype="<i2").astype("float32")
+        t = np.where(t == -32768, np.nan, t / 10)
+        ok = np.isfinite(t) & np.isfinite(dem)
+        frio = ok & (t <= np.nanmedian(t) + GRADIENTE_EXCLUIR_C)
+        r["gradiente_altitud"] = round(float(np.polyfit(dem[frio] / 1000, t[frio], 1)[0]), 1)
+
+
 def zona_lava(regs, tr, n):
     """Zona con anomalia termica nocturna persistente, como poligono WGS84.
 
@@ -234,6 +265,7 @@ def main():
         regs.append(dia(d, tr, n))
     regs += noche(tr, n, area)
     regs.sort(key=lambda r: (r["fecha"], r["tipo"] == "dia"))  # noche (03 UTC) antes que dia (14 UTC), A20
+    gradiente_altitud(regs, tr, n)
     lava, celdas_lava, por_noche = zona_lava(regs, tr, n)
     print("zona de lava:", celdas_lava, "celdas; celdas sobre umbral por noche:", por_noche)
     out = {"ancho": n, "alto": n, "bounds": bounds, "area": json.loads(area.to_crs(4326).to_json()),
