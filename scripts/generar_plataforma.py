@@ -150,6 +150,9 @@ def dia(d, tr, n, desde_tar=False):
     return r
 
 
+NOCHE_SWIR_MAX = 10.0  # W/m2/sr/um; fondo nocturno ~0,01, focos activos hasta ~31 (medido en las 35 noches)
+
+
 def noche(tr, n, area):
     regs = {}
     for d in sorted((RAIZ / "datos_noche").iterdir()):
@@ -170,8 +173,19 @@ def noche(tr, n, area):
         hora = re.search(r'SCENE_CENTER_TIME = "(\d\d:\d\d)', mtl).group(1)
         r = registro_base(fecha, hora, "Landsat " + d.name[3], "noche", "descargada_noche",
                           "L1 temperatura de brillo", d.name, t, tr)
-        regs[fecha] = (validos, r)
-    return [r for _, r in regs.values()]
+        regs[fecha] = (validos, r, d, mtl)
+    out = []
+    for _, r, d, mtl in regs.values():
+        if (d / "swir22.tif").exists():
+            # SWIR nocturno: sin sol, solo emite en 1,6 y 2,2 um lo que esta a cientos de grados.
+            # Radiancia (W/m2/sr/um) con los coeficientes del MTL; misma escala fija en todas las noches.
+            rad = {}
+            for b, k in [("nir08", 5), ("swir16", 6), ("swir22", 7)]:
+                m_, a_ = coef(mtl, f"RADIANCE_MULT_BAND_{k}"), coef(mtl, f"RADIANCE_ADD_BAND_{k}")
+                rad[k] = a_grilla(d / f"{b}.tif", tr, n, fn=lambda x, m_=m_, a_=a_: np.where(x == 0, np.nan, x * m_ + a_))
+            r["swir"] = guardar_png(f"{r['fecha']}_swir_noche.png", rad[7], rad[6], rad[5], NOCHE_SWIR_MAX, 0.5)
+        out.append(r)
+    return out
 
 
 LAVA_UMBRAL_C = 15.0   # exceso sobre la mediana de la ventana, de noche
@@ -218,7 +232,6 @@ def main():
         if "20260830" in d.name:
             continue  # anterior a septiembre
         regs.append(dia(d, tr, n))
-    regs.append(dia(next((RAIZ / "datos").glob("LC08_L2SP_233085_20261110_*")), tr, n, desde_tar=True))
     regs += noche(tr, n, area)
     regs.sort(key=lambda r: (r["fecha"], r["tipo"] == "dia"))  # noche (03 UTC) antes que dia (14 UTC), A20
     lava, celdas_lava, por_noche = zona_lava(regs, tr, n)
