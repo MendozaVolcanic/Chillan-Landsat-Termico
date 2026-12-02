@@ -1,0 +1,507 @@
+Linea base roja: bateria contra la version vieja de la pagina (git show ef7d158:docs/index.html) con docs/datos.json y docs/img actuales,
+servida desde una carpeta temporal con VISOR_DIR. Comando: VISOR_DIR=<carpeta> python -m pytest tests -v -s
+Fecha: 2026-12-02. Debe fallar: es la version antes de las correcciones U01 a U27.
+
+﻿============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
+rootdir: <proyecto>
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 19 items
+
+tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[dia] 
+[visor] sirviendo <temporal> en http://127.0.0.1:59797/
+2026-11-02 {'nada-temp': 0.964, 'nada-rgb': 0.688, 'nada-swir': 0.923, 'temp-rgb': 0.985, 'temp-swir': 0.839, 'rgb-swir': 0.951}
+PASSED
+tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[noche] 2026-11-19 {'nada-temp': 0.944, 'nada-swir': 0.938, 'temp-swir': 0.0}
+FAILED
+tests/test_1_capas.py::test_color_real_de_noche_explica_y_no_queda_mudo FAILED
+tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-09-01] 2026-09-01 dif temp/swir = 0.000 (capturas (966, 631) y (966, 631))
+FAILED
+tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-10-11] 2026-10-11 dif temp/swir = 0.000 (capturas (966, 631) y (966, 631))
+FAILED
+tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-11-19] 2026-11-19 dif temp/swir = 0.000 (capturas (966, 643) y (966, 643))
+FAILED
+tests/test_2_navegacion.py::test_siguiente_y_anterior_recorren_todo_sincronizado FAILED
+tests/test_2_navegacion.py::test_deslizador_fila_y_miniatura_sincronizan PASSED
+tests/test_2_navegacion.py::test_flecha_sobre_el_deslizador_avanza_exactamente_una_fecha FAILED
+tests/test_2_navegacion.py::test_flecha_sobre_intensidad_no_cambia_la_fecha FAILED
+tests/test_3_areas.py::test_tres_areas_cambian_la_tabla_y_el_rectangulo_crea_area_manual PASSED
+tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[desde_igual_hasta] FAILED
+tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[hasta_vacio] FAILED
+tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[ambos_vacios] FAILED
+tests/test_4_escala_y_ficha.py::test_ficha_2026_11_02_celda_caliente_despejada 2026-11-02 de día, 14:34 UTC
+Landsat 9 equipo
+Temperatura máxima en el área: 95.0 °C (± 4.8 °C)
+Promedio del área: 30.5 °C · entorno: 0.5 °C
+⚠ Había nubes sobre el área (81 % de las celdas). Donde hay nube, el satélite midió la temperatura de la nube y no la del suelo: este dato no sirve para el cráter. Puedes confirmarlo con «Color real».
+FAILED
+tests/test_5_paridad.py::test_tabla_del_navegador_igual_al_recalculo_python 33 fechas x 9 columnas comparadas; 113 celdas en el area
+PASSED
+tests/test_5_paridad.py::test_control_el_recalculo_detecta_un_error_a_proposito PASSED
+tests/test_9_consola.py::test_recorrido_completo_sin_errores_de_consola FAILED
+tests/test_9_consola.py::test_ninguna_prueba_anterior_dejo_errores_de_consola paginas abiertas en la sesion: 17
+PASSED
+
+================================== FAILURES ===================================
+____________________ test_cada_boton_cambia_el_mapa[noche] ____________________
+
+pagina = <Page url='http://127.0.0.1:59797/'>, fecha = '2026-11-19'
+capas = ['temp', 'swir']
+
+    @pytest.mark.parametrize('fecha,capas', [(DIA, ['temp', 'rgb', 'swir']), (NOCHE, ['temp', 'swir'])], ids=['dia', 'noche'])
+    def test_cada_boton_cambia_el_mapa(pagina, fecha, capas):
+        ir_fila(pagina, fecha)
+        capa(pagina, 'nada')
+        fotos = {'nada': foto_mapa(pagina)}
+        for k in capas:
+            capa(pagina, k)
+            assert _activo(pagina) == [k], f'{fecha}: tras clic en {k} el resaltado queda en {_activo(pagina)}'
+            fotos[k] = foto_mapa(pagina)
+        ks = list(fotos)
+        difs = {f'{a}-{b}': round(dif(fotos[a], fotos[b]), 3) for i, a in enumerate(ks) for b in ks[i + 1:]}
+        print(fecha, difs)
+        iguales = {par: d for par, d in difs.items() if d < UMBRAL_CAMBIO}
+>       assert not iguales, f'{fecha}: pares de capas que casi no cambian el mapa: {iguales} (todas: {difs})'
+E       AssertionError: 2026-11-19: pares de capas que casi no cambian el mapa: {'temp-swir': 0.0} (todas: {'nada-temp': 0.944, 'nada-swir': 0.938, 'temp-swir': 0.0})
+E       assert not {'temp-swir': 0.0}
+
+tests\test_1_capas.py:30: AssertionError
+______________ test_color_real_de_noche_explica_y_no_queda_mudo _______________
+
+pagina = <Page url='http://127.0.0.1:59797/'>
+
+    def test_color_real_de_noche_explica_y_no_queda_mudo(pagina):
+        """U12: de noche no hay color real; el boton debe explicarlo y el resaltado quedar en la capa visible."""
+        ir_fila(pagina, NOCHE)
+        capa(pagina, 'temp')
+        antes = estado(pagina)['overlays']
+>       capa(pagina, 'rgb')
+
+tests\test_1_capas.py:38: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\conftest.py:120: in capa
+    page.locator(f'#barraCapas button[data-capa={k}]').click()
+<python>\Lib\site-packages\playwright\sync_api\_generated.py:15450: in click
+    self._sync(
+<python>\Lib\site-packages\playwright\_impl\_locator.py:156: in click
+    return await self._frame.click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_frame.py:488: in click
+    await self._channel.send("click", locals_to_params(locals()))
+<python>\Lib\site-packages\playwright\_impl\_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl._connection.Connection object at 0x000002C67EE169C0>
+cb = <function Channel.send.<locals>.<lambda> at 0x000002C67F189F80>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("#barraCapas button[data-capa=rgb]")
+E             -     - locator resolved to <button disabled data-capa="rgb" title="De noche no hay luz: no existe imagen en color real para esta pasada. Prueba «Temperatura» o «Falso color infrarrojo».">Color real</button>
+E             -   - attempting click action
+E             -     2 × waiting for element to be visible, enabled and stable
+E             -       - element is not enabled
+E             -     - retrying click action
+E             -     - waiting 20ms
+E             -     2 × waiting for element to be visible, enabled and stable
+E             -       - element is not enabled
+E             -     - retrying click action
+E             -       - waiting 100ms
+E             -     28 × waiting for element to be visible, enabled and stable
+E             -        - element is not enabled
+E             -      - retrying click action
+E             -        - waiting 500ms
+
+<python>\Lib\site-packages\playwright\_impl\_connection.py:528: TimeoutError
+__ test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-09-01] __
+
+pagina = <Page url='http://127.0.0.1:59797/'>, fecha = '2026-09-01'
+
+    @pytest.mark.parametrize('fecha', ['2026-09-01', '2026-10-11', NOCHE])
+    def test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad(pagina, fecha):
+        """U01 con la metrica del auditor: de noche, Temperatura contra Falso color infrarrojo > 50 %."""
+        ir_fila(pagina, fecha)
+        capa(pagina, 'temp')
+        a = foto_mapa(pagina)
+        capa(pagina, 'swir')
+        c = foto_mapa(pagina)
+        d = dif(a, c)
+        print(f'{fecha} dif temp/swir = {d:.3f} (capturas {a.size} y {c.size})')
+>       assert d > 0.5, f'{fecha}: Temperatura y Falso color infrarrojo difieren solo en {d:.1%} de los pixeles'
+E       AssertionError: 2026-09-01: Temperatura y Falso color infrarrojo difieren solo en 0.0% de los pixeles
+E       assert 0.0 > 0.5
+
+tests\test_1_capas.py:56: AssertionError
+__ test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-10-11] __
+
+pagina = <Page url='http://127.0.0.1:59797/'>, fecha = '2026-10-11'
+
+    @pytest.mark.parametrize('fecha', ['2026-09-01', '2026-10-11', NOCHE])
+    def test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad(pagina, fecha):
+        """U01 con la metrica del auditor: de noche, Temperatura contra Falso color infrarrojo > 50 %."""
+        ir_fila(pagina, fecha)
+        capa(pagina, 'temp')
+        a = foto_mapa(pagina)
+        capa(pagina, 'swir')
+        c = foto_mapa(pagina)
+        d = dif(a, c)
+        print(f'{fecha} dif temp/swir = {d:.3f} (capturas {a.size} y {c.size})')
+>       assert d > 0.5, f'{fecha}: Temperatura y Falso color infrarrojo difieren solo en {d:.1%} de los pixeles'
+E       AssertionError: 2026-10-11: Temperatura y Falso color infrarrojo difieren solo en 0.0% de los pixeles
+E       assert 0.0 > 0.5
+
+tests\test_1_capas.py:56: AssertionError
+__ test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-11-19] __
+
+pagina = <Page url='http://127.0.0.1:59797/'>, fecha = '2026-11-19'
+
+    @pytest.mark.parametrize('fecha', ['2026-09-01', '2026-10-11', NOCHE])
+    def test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad(pagina, fecha):
+        """U01 con la metrica del auditor: de noche, Temperatura contra Falso color infrarrojo > 50 %."""
+        ir_fila(pagina, fecha)
+        capa(pagina, 'temp')
+        a = foto_mapa(pagina)
+        capa(pagina, 'swir')
+        c = foto_mapa(pagina)
+        d = dif(a, c)
+        print(f'{fecha} dif temp/swir = {d:.3f} (capturas {a.size} y {c.size})')
+>       assert d > 0.5, f'{fecha}: Temperatura y Falso color infrarrojo difieren solo en {d:.1%} de los pixeles'
+E       AssertionError: 2026-11-19: Temperatura y Falso color infrarrojo difieren solo en 0.0% de los pixeles
+E       assert 0.0002495419697394138 > 0.5
+
+tests\test_1_capas.py:56: AssertionError
+____________ test_siguiente_y_anterior_recorren_todo_sincronizado _____________
+
+pagina = <Page url='http://127.0.0.1:59797/'>
+
+    def test_siguiente_y_anterior_recorren_todo_sincronizado(pagina):
+        capa(pagina, 'swir')
+        fechas = sincronia(pagina)['filas']
+        ir_fila(pagina, fechas[0])
+>       assert pagina.is_disabled('#prev'), 'U26: anterior habilitado en la primera fecha'
+E       AssertionError: U26: anterior habilitado en la primera fecha
+E       assert False
+E        +  where False = is_disabled('#prev')
+E        +    where is_disabled = <Page url='http://127.0.0.1:59797/'>.is_disabled
+
+tests\test_2_navegacion.py:30: AssertionError
+________ test_flecha_sobre_el_deslizador_avanza_exactamente_una_fecha _________
+
+pagina = <Page url='http://127.0.0.1:59797/'>
+
+    def test_flecha_sobre_el_deslizador_avanza_exactamente_una_fecha(pagina):
+        """U05."""
+        capa(pagina, 'swir')
+        fechas = sincronia(pagina)['filas']
+        ir_fila(pagina, fechas[10])
+        pagina.focus('#sl')
+        pagina.keyboard.press('ArrowRight')
+        pagina.wait_for_timeout(500)
+        s = _sincronizado(pagina, 'flecha derecha en el deslizador')
+>       assert s['ficha'] == fechas[11], f'una flecha derecha llevo de {fechas[10]} a {s["ficha"]} (esperado {fechas[11]})'
+E       AssertionError: una flecha derecha llevo de 2026-10-01 a 2026-10-03 (esperado 2026-10-02)
+E       assert '2026-10-03' == '2026-10-02'
+E         
+E         - 2026-10-02
+E         ?          ^
+E         + 2026-10-03
+E         ?          ^
+
+tests\test_2_navegacion.py:70: AssertionError
+_______________ test_flecha_sobre_intensidad_no_cambia_la_fecha _______________
+
+pagina = <Page url='http://127.0.0.1:59797/'>
+
+    def test_flecha_sobre_intensidad_no_cambia_la_fecha(pagina):
+        """U05: la flecha sobre el control de intensidad mueve la intensidad, no la fecha."""
+        f0 = sincronia(pagina)['ficha']
+        op0 = pagina.input_value('#op')
+        pagina.focus('#op')
+        pagina.keyboard.press('ArrowLeft')
+        pagina.wait_for_timeout(400)
+>       assert sincronia(pagina)['ficha'] == f0, 'la flecha sobre la intensidad cambio la fecha'
+E       AssertionError: la flecha sobre la intensidad cambio la fecha
+E       assert '2026-11-04' == '2026-11-10'
+E         
+E         - 2026-11-10
+E         ?         -
+E         + 2026-11-04
+E         ?          +
+
+tests\test_2_navegacion.py:84: AssertionError
+__________ test_escala_invalida_avisa_sin_errores[desde_igual_hasta] __________
+
+pagina = <Page url='http://127.0.0.1:59797/'>, desde = '10', hasta = '10'
+
+    @pytest.mark.parametrize('desde,hasta', [('10', '10'), ('10', ''), ('', '')], ids=['desde_igual_hasta', 'hasta_vacio', 'ambos_vacios'])
+    def test_escala_invalida_avisa_sin_errores(pagina, desde, hasta):
+        ir_fila(pagina, '2026-11-19')
+        capa(pagina, 'temp')
+        pagina.fill('#tmin', desde)
+        pagina.fill('#tmax', hasta)
+        pagina.press('#tmax', 'Tab')
+        pagina.wait_for_timeout(500)
+>       aviso = pagina.inner_text('#avisoEsc').strip()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_4_escala_y_ficha.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<python>\Lib\site-packages\playwright\sync_api\_generated.py:10780: in inner_text
+    self._sync(
+<python>\Lib\site-packages\playwright\_impl\_page.py:954: in inner_text
+    return await self._main_frame.inner_text(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_frame.py:618: in inner_text
+    return await self._channel.send("innerText", locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl._connection.Connection object at 0x000002C67EE169C0>
+cb = <function Channel.send.<locals>.<lambda> at 0x000002C60580CAE0>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.inner_text: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("#avisoEsc")
+
+<python>\Lib\site-packages\playwright\_impl\_connection.py:528: TimeoutError
+_____________ test_escala_invalida_avisa_sin_errores[hasta_vacio] _____________
+
+pagina = <Page url='http://127.0.0.1:59797/'>, desde = '10', hasta = ''
+
+    @pytest.mark.parametrize('desde,hasta', [('10', '10'), ('10', ''), ('', '')], ids=['desde_igual_hasta', 'hasta_vacio', 'ambos_vacios'])
+    def test_escala_invalida_avisa_sin_errores(pagina, desde, hasta):
+        ir_fila(pagina, '2026-11-19')
+        capa(pagina, 'temp')
+        pagina.fill('#tmin', desde)
+        pagina.fill('#tmax', hasta)
+        pagina.press('#tmax', 'Tab')
+        pagina.wait_for_timeout(500)
+>       aviso = pagina.inner_text('#avisoEsc').strip()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_4_escala_y_ficha.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<python>\Lib\site-packages\playwright\sync_api\_generated.py:10780: in inner_text
+    self._sync(
+<python>\Lib\site-packages\playwright\_impl\_page.py:954: in inner_text
+    return await self._main_frame.inner_text(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_frame.py:618: in inner_text
+    return await self._channel.send("innerText", locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl._connection.Connection object at 0x000002C67EE169C0>
+cb = <function Channel.send.<locals>.<lambda> at 0x000002C60576E8E0>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.inner_text: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("#avisoEsc")
+
+<python>\Lib\site-packages\playwright\_impl\_connection.py:528: TimeoutError
+____________ test_escala_invalida_avisa_sin_errores[ambos_vacios] _____________
+
+pagina = <Page url='http://127.0.0.1:59797/'>, desde = '', hasta = ''
+
+    @pytest.mark.parametrize('desde,hasta', [('10', '10'), ('10', ''), ('', '')], ids=['desde_igual_hasta', 'hasta_vacio', 'ambos_vacios'])
+    def test_escala_invalida_avisa_sin_errores(pagina, desde, hasta):
+        ir_fila(pagina, '2026-11-19')
+        capa(pagina, 'temp')
+        pagina.fill('#tmin', desde)
+        pagina.fill('#tmax', hasta)
+        pagina.press('#tmax', 'Tab')
+        pagina.wait_for_timeout(500)
+>       aviso = pagina.inner_text('#avisoEsc').strip()
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\test_4_escala_y_ficha.py:19: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+<python>\Lib\site-packages\playwright\sync_api\_generated.py:10780: in inner_text
+    self._sync(
+<python>\Lib\site-packages\playwright\_impl\_page.py:954: in inner_text
+    return await self._main_frame.inner_text(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_frame.py:618: in inner_text
+    return await self._channel.send("innerText", locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl._connection.Connection object at 0x000002C67EE169C0>
+cb = <function Channel.send.<locals>.<lambda> at 0x000002C60580D080>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Page.inner_text: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("#avisoEsc")
+
+<python>\Lib\site-packages\playwright\_impl\_connection.py:528: TimeoutError
+_______________ test_ficha_2026_11_02_celda_caliente_despejada ________________
+
+pagina = <Page url='http://127.0.0.1:59797/'>
+
+    def test_ficha_2026_11_02_celda_caliente_despejada(pagina):
+        ir_fila(pagina, '2026-11-02')
+        ficha = pagina.inner_text('#ficha')
+        print(ficha)
+        assert '2026-11-02' in ficha
+>       assert 'no sirve' not in ficha, f'la ficha dice que el dato no sirve: {ficha!r}'
+E       AssertionError: la ficha dice que el dato no sirve: '2026-11-02 de día, 14:34 UTC\nLandsat 9 equipo\nTemperatura máxima en el área: 95.0 °C (± 4.8 °C)\nPromedio del área: 30.5 °C · entorno: 0.5 °C\n⚠ Había nubes sobre el área (81 % de las celdas). Donde hay nube, el satélite midió la temperatura de la nube y no la del suelo: este dato no sirve para el cráter. Puedes confirmarlo con «Color real».'
+E       assert 'no sirve' not in '2026-11-02 ...Color real».'
+E         
+E         'no sirve' is contained here:
+E           2026-11-02 de día, 14:34 UTC
+E           Landsat 9 equipo
+E           Temperatura máxima en el área: 95.0 °C (± 4.8 °C)
+E           Promedio del área: 30.5 °C · entorno: 0.5 °C
+E           ⚠ Había nubes sobre el área (81 % de las celdas). Donde hay nube, el satélite midió la temperatura de la nube y no la del suelo: este dato no sirve para el cráter. Puedes confirmarlo con «Color real».
+E         ?                                                                                                                                            ++++++++
+
+tests\test_4_escala_y_ficha.py:35: AssertionError
+_______________ test_recorrido_completo_sin_errores_de_consola ________________
+
+pagina = <Page url='http://127.0.0.1:59797/'>
+
+    def test_recorrido_completo_sin_errores_de_consola(pagina):
+        n = pagina.locator('#tb tr').count()
+        pagina.locator('#tb tr').first.click()
+        pagina.wait_for_timeout(400)
+        pagina.locator('#verNube').check() if pagina.is_enabled('#verNube') else None
+        for _ in range(n):
+            for k in ('temp', 'rgb', 'swir', 'nada'):
+>               capa(pagina, k)
+
+tests\test_9_consola.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\conftest.py:120: in capa
+    page.locator(f'#barraCapas button[data-capa={k}]').click()
+<python>\Lib\site-packages\playwright\sync_api\_generated.py:15450: in click
+    self._sync(
+<python>\Lib\site-packages\playwright\_impl\_locator.py:156: in click
+    return await self._frame.click(self._selector, strict=True, **params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<python>\Lib\site-packages\playwright\_impl\_frame.py:488: in click
+    await self._channel.send("click", locals_to_params(locals()))
+<python>\Lib\site-packages\playwright\_impl\_connection.py:61: in send
+    return await self._connection.wrap_api_call(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <playwright._impl._connection.Connection object at 0x000002C67EE169C0>
+cb = <function Channel.send.<locals>.<lambda> at 0x000002C6057F65C0>
+is_internal = False
+
+    async def wrap_api_call(
+        self, cb: Callable[[], Any], is_internal: bool = False
+    ) -> Any:
+        if self._api_zone.get():
+            return await cb()
+        task = asyncio.current_task(self._loop)
+        st: List[inspect.FrameInfo] = getattr(task, "__pw_stack__", inspect.stack())
+        parsed_st = _extract_stack_trace_information_from_stack(st, is_internal)
+        self._api_zone.set(parsed_st)
+        try:
+            return await cb()
+        except Exception as error:
+>           raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+E           playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+E           Call log:
+E             - waiting for locator("#barraCapas button[data-capa=rgb]")
+E             -     - locator resolved to <button disabled data-capa="rgb" title="De noche no hay luz: no existe imagen en color real para esta pasada. Prueba «Temperatura» o «Falso color infrarrojo».">Color real</button>
+E             -   - attempting click action
+E             -     2 × waiting for element to be visible, enabled and stable
+E             -       - element is not enabled
+E             -     - retrying click action
+E             -     - waiting 20ms
+E             -     2 × waiting for element to be visible, enabled and stable
+E             -       - element is not enabled
+E             -     - retrying click action
+E             -       - waiting 100ms
+E             -     28 × waiting for element to be visible, enabled and stable
+E             -        - element is not enabled
+E             -      - retrying click action
+E             -        - waiting 500ms
+
+<python>\Lib\site-packages\playwright\_impl\_connection.py:528: TimeoutError
+============================== warnings summary ===============================
+tests/test_1_capas.py: 12 warnings
+  <proyecto>\auditoria\uso_2026-12-02\reprueba\comun.py:62: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+    return sum(1 for v in d.getdata() if v) / (a.size[0] * a.size[1])
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+FAILED tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[noche] - Asserti...
+FAILED tests/test_1_capas.py::test_color_real_de_noche_explica_y_no_queda_mudo
+FAILED tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-09-01]
+FAILED tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-10-11]
+FAILED tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-11-19]
+FAILED tests/test_2_navegacion.py::test_siguiente_y_anterior_recorren_todo_sincronizado
+FAILED tests/test_2_navegacion.py::test_flecha_sobre_el_deslizador_avanza_exactamente_una_fecha
+FAILED tests/test_2_navegacion.py::test_flecha_sobre_intensidad_no_cambia_la_fecha
+FAILED tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[desde_igual_hasta]
+FAILED tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[hasta_vacio]
+FAILED tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[ambos_vacios]
+FAILED tests/test_4_escala_y_ficha.py::test_ficha_2026_11_02_celda_caliente_despejada
+FAILED tests/test_9_consola.py::test_recorrido_completo_sin_errores_de_consola
+============ 13 failed, 6 passed, 12 warnings in 154.32s (0:02:34) ============
+duracion total (reloj): 00:02:35.7340225
