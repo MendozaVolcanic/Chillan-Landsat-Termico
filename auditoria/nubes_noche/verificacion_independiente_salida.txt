@@ -1,0 +1,25 @@
+altitud de la ventana: 1444 a 3190 m
+2026-09-01  gradiente   -3.9 C/km  (nubes_noche.py: -3.9)  NUBLADA
+2026-09-08  gradiente   -6.7 C/km  (nubes_noche.py: -6.7)  despejada
+2026-09-09  gradiente   -9.6 C/km  (nubes_noche.py: -9.6)  despejada
+2026-09-16  gradiente   -6.6 C/km  (nubes_noche.py: -6.6)  despejada
+2026-09-17  gradiente   -6.2 C/km  (nubes_noche.py: -6.2)  despejada
+2026-09-24  gradiente    0.2 C/km  (nubes_noche.py: 0.2)  NUBLADA
+2026-09-25  gradiente    0.7 C/km  (nubes_noche.py: 0.7)  NUBLADA
+2026-10-02  gradiente    2.9 C/km  (nubes_noche.py: 2.9)  NUBLADA
+2026-10-03  gradiente   -2.6 C/km  (nubes_noche.py: -2.6)  NUBLADA
+2026-10-10  gradiente   -5.8 C/km  (nubes_noche.py: -5.8)  despejada
+2026-10-11  gradiente   -1.5 C/km  (nubes_noche.py: -1.5)  NUBLADA
+2026-10-18  gradiente   -6.8 C/km  (nubes_noche.py: -6.8)  despejada
+2026-10-19  gradiente   -0.9 C/km  (nubes_noche.py: -0.9)  NUBLADA
+2026-10-26  gradiente   -6.2 C/km  (nubes_noche.py: -6.2)  despejada
+2026-10-27  gradiente   -8.1 C/km  (nubes_noche.py: -8.1)  despejada
+2026-11-03  gradiente   -3.4 C/km  (nubes_noche.py: -3.4)  NUBLADA
+2026-11-04  gradiente   -3.0 C/km  (nubes_noche.py: -3.0)  NUBLADA
+2026-11-11  gradiente   -6.3 C/km  (nubes_noche.py: -6.3)  despejada
+2026-11-12  gradiente   -6.9 C/km  (nubes_noche.py: -6.9)  despejada
+2026-11-19  gradiente   -2.7 C/km  (nubes_noche.py: -2.7)  NUBLADA
+2026-11-20  gradiente   -1.6 C/km  (nubes_noche.py: -1.6)  NUBLADA
+2026-11-27  gradiente   -8.5 C/km  (nubes_noche.py: -8.5)  despejada
+2026-11-28  gradiente   -9.1 C/km  (nubes_noche.py: -9.1)  despejada
+diferencia maxima con nubes_noche.py: 0.04 C/km
