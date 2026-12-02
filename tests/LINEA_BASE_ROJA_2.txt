@@ -1,0 +1,185 @@
+Linea base roja 2: pruebas nuevas (test_6, test_7, test_8) contra la version de la pagina que tenia cada defecto.
+Cada version: git show <commit>:docs/index.html en una carpeta temporal, con docs/datos.json y docs/img de HOY
+(git diff entre cada commit y HEAD no muestra cambios en datos.json ni img: son los mismos datos que tenia ese commit).
+Comando: VISOR_DIR=<temporal>/v_<commit> python -m pytest <pruebas> -v -s
+Fecha: 2026-12-02.
+
+Defecto 1 (linea que une las pasadas con nubes): se usa b424793. El commit sugerido e219a42^ es 31b6e63, que ya
+habia sacado las pasadas con nubes de la curva (franja); contra 31b6e63 las dos pruebas de la linea PASAN
+(0/15 muestras con color de serie) y solo falla la de la casilla #nubConValor, que aun no existia. Ese control va al final.
+Defecto 2: 0b6a692. Defecto 3: 32a4bb9. Defecto 4: e219a42. Defectos 5 y 6: 76ec522.
+
+################ Version con el defecto: git show b424793:docs/index.html ; pruebas: tests/test_6_grafico_nubes.py
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
+rootdir: <proyecto>
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 3 items
+
+tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-10-19] 
+[visor] sirviendo <temporal>\v_b424793 en http://127.0.0.1:55388/
+2026-10-19: vecina en (761,49), nublada en (776,183); muestras con color de serie: 15/15
+FAILED
+tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-11-18] 2026-11-18: vecina en (1112,33), nublada en (1234,111); muestras con color de serie: 15/15
+FAILED
+tests/test_6_grafico_nubes.py::test_casilla_desmarcada_manda_las_nubes_a_la_franja FAILED
+
+================================== FAILURES ===================================
+__________ test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-10-19] __________
+tests\test_6_grafico_nubes.py:85: in test_la_linea_no_pasa_por_la_pasada_con_nubes
+    assert golpes <= 3, f'la linea de la serie une {vecina} con la pasada nublada {nub} ({golpes}/15 muestras del tramo con su color)'
+E   AssertionError: la linea de la serie une 2026-10-18 con la pasada nublada 2026-10-19 (15/15 muestras del tramo con su color)
+E   assert 15 <= 3
+__________ test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-11-18] __________
+tests\test_6_grafico_nubes.py:85: in test_la_linea_no_pasa_por_la_pasada_con_nubes
+    assert golpes <= 3, f'la linea de la serie une {vecina} con la pasada nublada {nub} ({golpes}/15 muestras del tramo con su color)'
+E   AssertionError: la linea de la serie une 2026-11-10 con la pasada nublada 2026-11-18 (15/15 muestras del tramo con su color)
+E   assert 15 <= 3
+_____________ test_casilla_desmarcada_manda_las_nubes_a_la_franja _____________
+tests\test_6_grafico_nubes.py:90: in test_casilla_desmarcada_manda_las_nubes_a_la_franja
+    assert casilla.count() == 1, 'no existe la casilla #nubConValor'
+E   AssertionError: no existe la casilla #nubConValor
+E   assert 0 == 1
+E    +  where 0 = count()
+E    +    where count = <Locator frame=<Frame name= url='http://127.0.0.1:55388/'> selector='#nubConValor'>.count
+=========================== short test summary info ===========================
+FAILED tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-10-19]
+FAILED tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-11-18]
+FAILED tests/test_6_grafico_nubes.py::test_casilla_desmarcada_manda_las_nubes_a_la_franja
+============================= 3 failed in 10.59s ==============================
+
+################ Version con el defecto: git show 0b6a692:docs/index.html ; pruebas: tests/test_7_dias_huecos_y_m2.py::test_dias_huecos_exactos_con_el_poligono_del_equipo
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
+rootdir: <proyecto>
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_7_dias_huecos_y_m2.py::test_dias_huecos_exactos_con_el_poligono_del_equipo 
+[visor] sirviendo <temporal>\v_0b6a692 en http://127.0.0.1:57295/
+dias huecos: ['2026-09-07', '2026-09-23', '2026-10-01', '2026-10-09', '2026-11-18']
+FAILED
+
+================================== FAILURES ===================================
+_____________ test_dias_huecos_exactos_con_el_poligono_del_equipo _____________
+tests\test_7_dias_huecos_y_m2.py:26: in test_dias_huecos_exactos_con_el_poligono_del_equipo
+    assert huecos == HUECOS, f'dias huecos {huecos}, se esperaban {HUECOS}'
+E   AssertionError: dias huecos ['2026-09-07', '2026-09-23', '2026-10-01', '2026-10-09', '2026-11-18'], se esperaban ['2026-09-23', '2026-10-01', '2026-10-09', '2026-11-18']
+E   assert ['2026-09-07'... '2026-11-18'] == ['2026-09-23'... '2026-11-18']
+E     
+E     At index 0 diff: '2026-09-07' != '2026-09-23'
+E     Left contains one more item: '2026-11-18'
+E     
+E     Full diff:
+E       [
+E     +     '2026-09-07',...
+E     
+E     ...Full output truncated (5 lines hidden), use '-vv' to show
+=========================== short test summary info ===========================
+FAILED tests/test_7_dias_huecos_y_m2.py::test_dias_huecos_exactos_con_el_poligono_del_equipo
+============================== 1 failed in 3.45s ==============================
+
+################ Version con el defecto: git show 76ec522:docs/index.html ; pruebas: tests/test_7_dias_huecos_y_m2.py::test_areas_en_metros_cuadrados tests/test_8_descarga_enlaces_ancho.py::test_notas_usan_todo_el_ancho
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
+rootdir: <proyecto>
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 2 items
+
+tests/test_7_dias_huecos_y_m2.py::test_areas_en_metros_cuadrados 
+[visor] sirviendo <temporal>\v_76ec522 en http://127.0.0.1:57347/
+113 celdas de 30 m (10,2 ha).
+FAILED
+tests/test_8_descarga_enlaces_ancho.py::test_notas_usan_todo_el_ancho anchos de las notas de #abajo en 1920 px: [1150, 1150, 1150, 1150, 1150]
+FAILED
+
+================================== FAILURES ===================================
+_______________________ test_areas_en_metros_cuadrados ________________________
+tests\test_7_dias_huecos_y_m2.py:40: in test_areas_en_metros_cuadrados
+    assert info.startswith('113 celdas de 30 × 30 m = 101.700 m².'), f'#infoArea: {info!r}'
+E   AssertionError: #infoArea: '113 celdas de 30 m (10,2 ha).'
+E   assert False
+E    +  where False = <built-in method startswith of str object at 0x00000234A4CCF5A0>('113 celdas de 30 × 30 m = 101.700 m².')
+E    +    where <built-in method startswith of str object at 0x00000234A4CCF5A0> = '113 celdas de 30 m (10,2 ha).'.startswith
+________________________ test_notas_usan_todo_el_ancho ________________________
+tests\test_8_descarga_enlaces_ancho.py:112: in test_notas_usan_todo_el_ancho
+    assert min(anchos) > 1700, f'notas angostas: {anchos}'
+E   AssertionError: notas angostas: [1150, 1150, 1150, 1150, 1150]
+E   assert 1150 > 1700
+E    +  where 1150 = min([1150, 1150, 1150, 1150, 1150])
+=========================== short test summary info ===========================
+FAILED tests/test_7_dias_huecos_y_m2.py::test_areas_en_metros_cuadrados - Ass...
+FAILED tests/test_8_descarga_enlaces_ancho.py::test_notas_usan_todo_el_ancho
+============================== 2 failed in 5.71s ==============================
+
+################ Version con el defecto: git show 32a4bb9:docs/index.html ; pruebas: tests/test_8_descarga_enlaces_ancho.py::test_selector_de_descarga_trae_lo_que_dice
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
+rootdir: <proyecto>
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_8_descarga_enlaces_ancho.py::test_selector_de_descarga_trae_lo_que_dice 
+[visor] sirviendo <temporal>\v_32a4bb9 en http://127.0.0.1:57452/
+FAILED
+
+================================== FAILURES ===================================
+_________________ test_selector_de_descarga_trae_lo_que_dice __________________
+tests\test_8_descarga_enlaces_ancho.py:49: in test_selector_de_descarga_trae_lo_que_dice
+    assert pagina.locator('#queBajar').count() == 1, 'no existe el selector #queBajar'
+E   AssertionError: no existe el selector #queBajar
+E   assert 0 == 1
+E    +  where 0 = count()
+E    +    where count = <Locator frame=<Frame name= url='http://127.0.0.1:57452/'> selector='#queBajar'>.count
+E    +      where <Locator frame=<Frame name= url='http://127.0.0.1:57452/'> selector='#queBajar'> = locator('#queBajar')
+E    +        where locator = <Page url='http://127.0.0.1:57452/'>.locator
+=========================== short test summary info ===========================
+FAILED tests/test_8_descarga_enlaces_ancho.py::test_selector_de_descarga_trae_lo_que_dice
+============================== 1 failed in 3.33s ==============================
+
+################ Version con el defecto: git show e219a42:docs/index.html ; pruebas: tests/test_8_descarga_enlaces_ancho.py::test_enlaces_a_la_explicacion_nocturna_llegan
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
+rootdir: <proyecto>
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 1 item
+
+tests/test_8_descarga_enlaces_ancho.py::test_enlaces_a_la_explicacion_nocturna_llegan 
+[visor] sirviendo <temporal>\v_e219a42 en http://127.0.0.1:55571/
+FAILED
+
+================================== FAILURES ===================================
+________________ test_enlaces_a_la_explicacion_nocturna_llegan ________________
+tests\test_8_descarga_enlaces_ancho.py:81: in test_enlaces_a_la_explicacion_nocturna_llegan
+    assert n == 3, f'hay {n} enlaces a #noche, se esperaban 3'
+E   AssertionError: hay 0 enlaces a #noche, se esperaban 3
+E   assert 0 == 3
+=========================== short test summary info ===========================
+FAILED tests/test_8_descarga_enlaces_ancho.py::test_enlaces_a_la_explicacion_nocturna_llegan
+============================== 1 failed in 3.45s ==============================
+
+
+################ Control: git show 31b6e63:docs/index.html (= e219a42^) ; pruebas: tests/test_6_grafico_nubes.py
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
+rootdir: <proyecto>
+plugins: anyio-4.13.0, cov-7.1.0
+collecting ... collected 3 items
+
+tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-10-19] 
+[visor] sirviendo <temporal>\v_31b6e63 en http://127.0.0.1:55626/
+2026-10-19: vecina en (761,55), nublada en (776,221); muestras con color de serie: 0/15
+PASSED
+tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-11-18] 2026-11-18: vecina en (1111,36), nublada en (1234,220); muestras con color de serie: 0/15
+PASSED
+tests/test_6_grafico_nubes.py::test_casilla_desmarcada_manda_las_nubes_a_la_franja FAILED
+
+================================== FAILURES ===================================
+E   AssertionError: no existe la casilla #nubConValor
+    assert 0 == 1
+     +  where 0 = count()
+     +    where count = <Locator frame=<Frame name= url='http://127.0.0.1:55626/'> selector='#nubConValor'>.count
+<proyecto>\tests\test_6_grafico_nubes.py:90: AssertionError: no existe la casilla #nubConValor
+=========================== short test summary info ===========================
+FAILED tests/test_6_grafico_nubes.py::test_casilla_desmarcada_manda_las_nubes_a_la_franja
+======================== 1 failed, 2 passed in 10.24s =========================

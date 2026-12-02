@@ -1,24 +1,24 @@
-Bateria contra la version actual de docs/ (servida en local). Comando: python -m pytest tests -v -s --durations=10
+Bateria completa (pruebas viejas y nuevas) contra la version actual de docs/ (servida en local). Comando: python -m pytest tests -v -s --durations=10
 Fecha: 2026-12-02.
 
-﻿============================= test session starts =============================
+============================= test session starts =============================
 platform win32 -- Python 3.12.10, pytest-9.0.3, pluggy-1.6.0 -- <python>\python.exe
 rootdir: <proyecto>
 plugins: anyio-4.13.0, cov-7.1.0
-collecting ... collected 19 items
+collecting ... collected 27 items
 
 tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[dia] 
-[visor] sirviendo <proyecto>\docs en http://127.0.0.1:49269/
-2026-11-02 {'nada-temp': 0.95, 'nada-rgb': 0.654, 'nada-swir': 0.929, 'temp-rgb': 0.984, 'temp-swir': 0.725, 'rgb-swir': 0.948}
+[visor] sirviendo <proyecto>\docs en http://127.0.0.1:64620/
+2026-11-02 {'nada-temp': 0.946, 'nada-rgb': 0.689, 'nada-swir': 0.924, 'temp-rgb': 0.984, 'temp-swir': 0.737, 'rgb-swir': 0.952}
 PASSED
-tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[noche] 2026-11-19 {'nada-temp': 0.94, 'nada-swir': 0.947, 'temp-swir': 0.825}
+tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[noche] 2026-11-19 {'nada-temp': 0.932, 'nada-swir': 0.941, 'temp-swir': 0.848}
 PASSED
 tests/test_1_capas.py::test_color_real_de_noche_explica_y_no_queda_mudo PASSED
-tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-09-01] 2026-09-01 dif temp/swir = 0.935 (capturas (966, 813) y (966, 811))
+tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-09-01] 2026-09-01 dif temp/swir = 0.927 (capturas (966, 701) y (966, 701))
 PASSED
-tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-10-11] 2026-10-11 dif temp/swir = 0.980 (capturas (966, 813) y (966, 811))
+tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-10-11] 2026-10-11 dif temp/swir = 0.977 (capturas (966, 701) y (966, 701))
 PASSED
-tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-11-19] 2026-11-19 dif temp/swir = 0.849 (capturas (966, 834) y (966, 832))
+tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-11-19] 2026-11-19 dif temp/swir = 0.848 (capturas (966, 701) y (966, 701))
 PASSED
 tests/test_2_navegacion.py::test_siguiente_y_anterior_recorren_todo_sincronizado PASSED
 tests/test_2_navegacion.py::test_deslizador_fila_y_miniatura_sincronizan PASSED
@@ -28,17 +28,50 @@ tests/test_3_areas.py::test_tres_areas_cambian_la_tabla_y_el_rectangulo_crea_are
 tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[desde_igual_hasta] PASSED
 tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[hasta_vacio] PASSED
 tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[ambos_vacios] PASSED
-tests/test_4_escala_y_ficha.py::test_ficha_2026_11_02_celda_caliente_despejada 2026-11-02 de día, 14:34 UTC
+tests/test_4_escala_y_ficha.py::test_ficha_2026_11_02_celda_caliente_despejada 2026-11-02 día, 14:34 UTC
 Landsat 9 equipo
-Temperatura máxima en el área: 95.0 °C (± 4.8 °C)
-Promedio del área: 30.5 °C · entorno: 0.5 °C
-Nubes: nube en el 23 % del área y borde de nube en el 58 %. La celda más caliente está despejada: el máximo es del suelo. El promedio sí puede estar afectado.
+Máximo: 95,0 °C ± 4,8
+Promedio del área: 30,5 °C · entorno 10 km: 0,5 °C
+✓ La celda más caliente está despejada (nube 23 %, borde 58 %; el promedio puede estar afectado)
 PASSED
 tests/test_5_paridad.py::test_tabla_del_navegador_igual_al_recalculo_python 33 fechas x 9 columnas comparadas; 113 celdas en el area
 PASSED
 tests/test_5_paridad.py::test_control_el_recalculo_detecta_un_error_a_proposito PASSED
+tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-10-19] 2026-10-19: vecina en (761,50), nublada en (776,195); muestras con color de serie: 0/15
+PASSED
+tests/test_6_grafico_nubes.py::test_la_linea_no_pasa_por_la_pasada_con_nubes[2026-11-18] 2026-11-18: vecina en (1111,34), nublada en (1234,117); muestras con color de serie: 0/15
+PASSED
+tests/test_6_grafico_nubes.py::test_casilla_desmarcada_manda_las_nubes_a_la_franja alto 260; nublada en y=221, valida en y=55
+PASSED
+tests/test_7_dias_huecos_y_m2.py::test_dias_huecos_exactos_con_el_poligono_del_equipo dias huecos: ['2026-09-23', '2026-10-01', '2026-10-09', '2026-11-18']
+2026-09-07 día, 14:34 UTC
+Landsat 8 descargada, día
+Máximo: 11,1 °C ± 6,2
+Promedio del área: 0,1 °C · entorno 10 km: -4,2 °C
+USGS marca nube o borde de nube en la celda más caliente, pero la nube cubre poco del área (nube 20 %, borde 50 %). Si en «Color real» no se ve nube, el máximo vale.
+PASSED
+tests/test_7_dias_huecos_y_m2.py::test_areas_en_metros_cuadrados 113 celdas de 30 × 30 m = 101.700 m².
+2026-11-27 zona caliente: 228 celdas, 205.200 m²
+2026-11-28 zona caliente: 192 celdas, 172.800 m²
+PASSED
+tests/test_8_descarga_enlaces_ancho.py::test_selector_de_descarga_trae_lo_que_dice todas: esperadas 33, contador 33, csv 33, excel 33
+dia: esperadas 10, contador 10, csv 10, excel 10
+noche: esperadas 23, contador 23, csv 23, excel 23
+despejadas: esperadas 18, contador 18, csv 18, excel 18
+despejadas_dia: esperadas 6, contador 6, csv 6, excel 6
+despejadas_noche: esperadas 12, contador 12, csv 12, excel 12
+tabla: esperadas 10, contador 10, csv 10, excel 10
+actual: esperadas 1, contador 1, csv 1, excel 1
+PASSED
+tests/test_8_descarga_enlaces_ancho.py::test_enlaces_a_la_explicacion_nocturna_llegan enlace 1 a #noche: destino a 0.6 px del borde superior
+enlace 2 a #noche: destino a 0.6 px del borde superior
+enlace 3 a #noche: destino a 0.6 px del borde superior
+#brillo desde la ficha del 2026-11-28: a 0.4 px del borde superior
+PASSED
+tests/test_8_descarga_enlaces_ancho.py::test_notas_usan_todo_el_ancho anchos de las notas de #abajo en 1920 px: [1862, 1884, 1884, 1884, 1884]
+PASSED
 tests/test_9_consola.py::test_recorrido_completo_sin_errores_de_consola PASSED
-tests/test_9_consola.py::test_ninguna_prueba_anterior_dejo_errores_de_consola paginas abiertas en la sesion: 17
+tests/test_9_consola.py::test_ninguna_prueba_anterior_dejo_errores_de_consola paginas abiertas en la sesion: 24
 PASSED
 
 ============================== warnings summary ===============================
@@ -48,15 +81,14 @@ tests/test_1_capas.py: 12 warnings
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 ============================ slowest 10 durations =============================
-58.21s call     tests/test_9_consola.py::test_recorrido_completo_sin_errores_de_consola
+55.46s call     tests/test_9_consola.py::test_recorrido_completo_sin_errores_de_consola
 6.58s call     tests/test_3_areas.py::test_tres_areas_cambian_la_tabla_y_el_rectangulo_crea_area_manual
-5.80s call     tests/test_2_navegacion.py::test_deslizador_fila_y_miniatura_sincronizan
-5.67s call     tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[dia]
-4.04s call     tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[noche]
-3.60s call     tests/test_2_navegacion.py::test_siguiente_y_anterior_recorren_todo_sincronizado
-3.46s setup    tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[dia]
-3.39s call     tests/test_1_capas.py::test_noche_temperatura_y_falso_color_difieren_mas_de_la_mitad[2026-10-11]
-3.34s call     tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[ambos_vacios]
-3.32s call     tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[desde_igual_hasta]
-================= 19 passed, 12 warnings in 144.27s (0:02:24) =================
-duracion total (reloj): 00:02:25.5939473
+5.82s call     tests/test_2_navegacion.py::test_deslizador_fila_y_miniatura_sincronizan
+5.50s call     tests/test_8_descarga_enlaces_ancho.py::test_selector_de_descarga_trae_lo_que_dice
+5.33s call     tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[dia]
+4.05s call     tests/test_2_navegacion.py::test_siguiente_y_anterior_recorren_todo_sincronizado
+4.03s call     tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[noche]
+3.77s call     tests/test_7_dias_huecos_y_m2.py::test_dias_huecos_exactos_con_el_poligono_del_equipo
+3.57s setup    tests/test_1_capas.py::test_cada_boton_cambia_el_mapa[dia]
+3.26s call     tests/test_4_escala_y_ficha.py::test_escala_invalida_avisa_sin_errores[ambos_vacios]
+================= 27 passed, 12 warnings in 173.98s (0:02:53) =================
