@@ -1,6 +1,27 @@
 # Estado del proyecto (traspaso)
 
-## 2026-12-02, cierre de la sesión 1
+## 2026-12-02, cierre de la sesión 2
+
+**Verificado en el sitio publicado** (commit `6b670a4`, Pages "built", pruebas Playwright con clics reales contra la URL pública, consola sin errores).
+
+**Hecho en esta sesión:**
+1. **Sección «Por qué las imágenes de noche son distintas»** en `docs/index.html`, con fuentes leídas en la sesión: LSDS-1619 v6 sec. 3.2 puntos 5 y 6 (la hipótesis queda **confirmada**: USGS no produce temperatura de superficie de noche porque el ajuste de emisividad ASTER GED usa NDVI y NDSI de bandas reflectivas), LSDS-1574 v5.0 sec. 5.3 (temperatura de brillo = emisividad 1), páginas USGS de niveles (L1GT sin puntos de control, normalmente bajo 30 m) y FAQ (órbita ascendente, nubosidad −1), noticia EROS 13-abr-2026 y Blackett 2014 (onda corta de noche).
+   - **Corrección de una creencia previa:** «sin sol el cráter resalta más en la banda térmica» no tenía fuente y los datos no la respaldan: la dispersión del entorno es 3,2 °C de mediana de día y de noche (`scripts/contraste_dia_noche.py`, salida en `auditoria/contraste_dia_noche_salida.txt`). Con entorno nevado el fondo diurno también es parejo. La ventaja real de la noche está en la onda corta. Se corrigieron las frases que lo afirmaban.
+   - Ninguna fuente da la dirección neta del efecto atmosférico; la página dice que puede ir hacia arriba o hacia abajo. Lo de «queda bajo la real» se afirma solo por emisividad (por definición).
+2. **Auditoría de uso** (`auditoria/uso_2026-12-02/`): revisor sin contexto, clics reales, línea base roja aprobada. 27 hallazgos; 23 corregidos, 2 en parte, U20 y U21 pendientes, U22 no es defecto. Detalle en `RESPUESTA_USO.md`. Los dos graves: escala fija que dejaba las noches negras (ahora automática por fecha, entorno −25 a +80 °C) y el criterio de nubes que mandaba descartar el 2-nov (95 °C); ahora decide si la **celda más caliente** está marcada como nube o borde.
+3. **Catálogo USGS al 2-dic:** la pasada de día del **26-nov existe solo como L1TP RT** (3 % de nubes en la escena), **sin nivel 2**; la nocturna del **28-nov sigue RT**. No se regeneró nada (el método de día exige nivel 2). El 10-nov tardó dos semanas de RT a nivel 2: esperar ~10-dic.
+
+**Pendientes, en orden:**
+1. Hacia el 10-dic, revisar si salió `LC08_L2SP_233085_20261126_*` y si el 28-nov pasó a T2; si sí, bajar (`scripts/descargar_pc.py` o M2M) y regenerar con `scripts/generar_plataforma.py`. Actualizar el párrafo del 26-nov en «Cómo leer esto».
+2. U20 (criterio de noche nublada: 3 noches con el mismo patrón quedan sin marca) y U21 (CSV con coma en Excel chileno).
+3. De la auditoría de valores: A22 (pruebas de regresión; los scripts de `auditoria/uso_2026-12-02/reprueba/` sirven de base) y A25 (máscara de nubes nocturna sin medir).
+
+**Lecciones:**
+- Una afirmación «obvia» de teledetección (contraste nocturno) resultó falsa en estos datos: medir sobre el producto antes de escribirla.
+- La primera escala automática (−10/+70) pasó mi prueba de diferencia media pero no la métrica del auditor (fracción de píxeles con cambio visible): el fondo quedaba morado casi negro. Validar una corrección visual con la métrica de quien encontró el defecto, y mirar la captura.
+- Un control que se deshabilita rompe instrumentos que lo aprietan en bucle (`ir_a_primera`): ajustar el instrumento, no la página.
+
+## 2026-12-02, cierre de la sesión 1 (histórico)
 
 **Qué es:** visor térmico Landsat 8/9 de Nevados de Chillán, 1-sep a 28-nov 2026, publicado en https://mendozavolcanic.github.io/Chillan-Landsat-Termico/ (repo público `MendozaVolcanic/Chillan-Landsat-Termico`, rama `main`, Pages desde `docs/`). Último commit verificado en el sitio: `fb17bb3`.
 
