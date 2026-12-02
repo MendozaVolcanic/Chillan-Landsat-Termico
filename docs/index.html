@@ -238,7 +238,7 @@ function ejeX(c,pl,pr){const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.l
 // mas de 16 dias sin una pasada valida: la linea se corta, porque no hay medicion entre medio
 const salto=(a,b)=>(Date.parse(ESC[b].fecha)-Date.parse(ESC[a].fecha))/864e5>16;
 const MES=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=46,pr=14,pt=24,pb=26,franja=26;x.clearRect(0,0,W,H);
+function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=58,pr=14,pt=24,pb=26,franja=26;x.clearRect(0,0,W,H);
 const sel=document.querySelector('input[name=serie]:checked').value,series=sel==='ambas'?['tmax','tmed']:[sel],k=series[0],val=i=>stats[i][k];
 const vis=visibles.filter(i=>val(i)!==null),X=ejeX(c,pl,pr);
 // una pasada con nubes no tiene temperatura del suelo: no se une a la curva ni define la escala
@@ -246,7 +246,7 @@ const dud=i=>nubladoDia(stats[i])||nubladaNoche(ESC[i]),ok=vis.filter(i=>!dud(i)
 const yb=conValor?H-pb:H-pb-franja,escala=conValor&&!ocultar?vis:ok;
 if(escala.length){const vs=escala.flatMap(i=>series.map(s=>stats[i][s]).filter(v=>v!==null));let lo=Math.floor(Math.min(...vs)/20)*20,hi=Math.ceil(Math.max(...vs)/20)*20;if(hi===lo)hi+=20;
 const Y=v=>pt+(hi-v)/(hi-lo)*(yb-pt-6);
-x.font='13px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';for(let v=lo;v<=hi;v+=20){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+'°',6,Y(v)+4)}
+x.font='13px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';for(let v=lo;v<=hi;v+=20){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+' °C',4,Y(v)+4)}
 if(series.includes('tmed'))(juntos?[['ambas','#d0d0d0']]:[['dia','#ffb347'],['noche','#8ab4ff']]).forEach(([tp,cl])=>{const ii=ok.filter(i=>(tp==='ambas'||ESC[i].tipo===tp)&&stats[i].tmed!==null);x.strokeStyle=cl;x.setLineDash([5,4]);x.globalAlpha=.6;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(stats[i].tmed);n&&!salto(ii[n-1],i)?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.setLineDash([]);ii.forEach(i=>{x.fillStyle=ESC[i].tipo==='dia'?'#ffb347':'#8ab4ff';x.fillRect(X(ESC[i].fecha)-3,Y(stats[i].tmed)-3,6,6)});x.globalAlpha=1});
 if(series.includes('tmax')||series.includes('anom'))(juntos?[['ambas','#d0d0d0']]:[['dia','#ffb347'],['noche','#8ab4ff']]).forEach(([tp,cl])=>{const ii=ok.filter(i=>tp==='ambas'||ESC[i].tipo===tp);x.strokeStyle=cl;x.globalAlpha=.45;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(val(i));n&&!salto(ii[n-1],i)?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.globalAlpha=1;
 ii.forEach(i=>{x.beginPath();x.arc(X(ESC[i].fecha),Y(val(i)),i===cur?7:4.5,0,7);x.fillStyle=ESC[i].tipo==='dia'?'#ffb347':'#8ab4ff';x.fill();if(i===cur){x.strokeStyle='#fff';x.stroke()}})});
@@ -347,12 +347,14 @@ $('escAuto').onchange=pintar;
 document.querySelectorAll('input[name=serie]').forEach(x=>x.onchange=graf);
 $('nubConValor').onchange=graf;
 // PNG del grafico: fondo oscuro (el canvas no lo tiene), titulo con el area y la opcion elegida, y fuente
-function bajarPng(id,titulo,nombre){const c=$(id),m=40,o=document.createElement('canvas');o.width=c.width;o.height=c.height+m+22;const x=o.getContext('2d');
-x.fillStyle='#151515';x.fillRect(0,0,o.width,o.height);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(titulo,12,24);
+function bajarPng(id,titulo,nombre,sub){const c=$(id),m=sub?62:40,o=document.createElement('canvas');o.width=c.width;o.height=c.height+m+22;const x=o.getContext('2d');
+x.fillStyle='#151515';x.fillRect(0,0,o.width,o.height);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(titulo,12,24);if(sub){x.fillStyle='#ccc';x.font='13px sans-serif';x.fillText(sub,12,46)}
 x.drawImage(c,0,m);x.fillStyle='#999';x.font='12px sans-serif';x.fillText('Landsat 8/9, USGS. De día: temperatura de superficie (nivel 2); de noche: temperatura de brillo (nivel 1, sin corregir). '+location.href.split('#')[0],12,o.height-7);
 const a=document.createElement('a');a.href=o.toDataURL('image/png');a.download=nombre;a.click()}
-$('bajarGraf').onclick=()=>{const op=document.querySelector('input[name=serie]:checked').parentElement.textContent.trim();bajarPng('graf',`Nevados de Chillán, ${op}. Área: ${NOM_AREA[areaActual()]}, ${celdas.length} celdas de 30 m`,`chillan_grafico_${areaActual()}_${document.querySelector('input[name=serie]:checked').value}.png`)};
-$('bajarGrafNube').onclick=()=>bajarPng('grafNube',`Nevados de Chillán, nubes sobre el área (${NOM_AREA[areaActual()]}), pasadas de día`,`chillan_nubes_${areaActual()}.png`);$('nubOcultar').onchange=graf;$('juntos').onchange=graf;
+const SUB_SERIE={ambas:'Cada punto es una pasada del satélite. Máximo: la celda más caliente del área; promedio: la media de las celdas del área. En °C; fechas en UTC.',tmax:'Cada punto es una pasada del satélite: temperatura de la celda más caliente del área, en °C. Fechas en UTC.',tmed:'Cada punto es una pasada del satélite: temperatura promedio de las celdas del área, en °C. Fechas en UTC.',anom:'Cada punto es una pasada del satélite: cuántos °C supera la celda más caliente del área a la mediana de los 10 km alrededor. Fechas en UTC.'};
+const TIT_SERIE={ambas:'temperatura máxima y promedio',tmax:'temperatura máxima',tmed:'temperatura promedio',anom:'temperatura máxima sobre el entorno'};
+$('bajarGraf').onclick=()=>{const k=document.querySelector('input[name=serie]:checked').value;bajarPng('graf',`Nevados de Chillán: ${TIT_SERIE[k]} del cráter, Landsat 8/9, septiembre a noviembre de 2026`,`chillan_grafico_${areaActual()}_${k}.png`,SUB_SERIE[k])};
+$('bajarGrafNube').onclick=()=>bajarPng('grafNube','Nevados de Chillán: nubes sobre el cráter, pasadas de día de Landsat 8/9, septiembre a noviembre de 2026',`chillan_nubes_${areaActual()}.png`,'Porcentaje de las celdas del área que el detector de USGS marca como nube (rojo), borde de nube (naranjo) y nubes altas delgadas (celeste). Fechas en UTC.');$('nubOcultar').onchange=graf;$('juntos').onchange=graf;
 $('sinNube').onchange=calcular;
 $('op').oninput=()=>capa&&capa.setOpacity(+$('op').value);
 document.querySelectorAll('.filtro').forEach(x=>x.onchange=()=>{tabla();galeria();$('sl').max=Math.max(0,visibles.length-1);if(!visibles.includes(cur)&&visibles.length)cur=visibles[0];ir(cur);contarBajar()});
