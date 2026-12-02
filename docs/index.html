@@ -14,7 +14,9 @@ h1{font-size:19px;margin:0 0 4px}h2{font-size:16px;margin:22px 0 8px;color:#fff}
 #barraCapas{display:flex;gap:6px;padding:8px 10px;background:#1b1b1b;flex-wrap:wrap;align-items:center}
 #barraCapas button{font-size:14px;padding:6px 14px;border-radius:6px}
 #barraCapas button.activo{background:#3d6fb6;border-color:#6fa0e6;color:#fff}
-#barraCapas button:disabled{opacity:.4;cursor:not-allowed}
+#barraCapas button.nohay{opacity:.45}
+a{color:#8cc4ff}a:visited{color:#c4a8ff}
+#cbarEt{display:flex;justify-content:space-between;font-size:12px;color:#bbb}
 #mapa{flex:1;position:relative}
 #avisoCapa{position:absolute;z-index:1000;top:10px;left:60px;right:10px;background:rgba(30,30,30,.92);border:1px solid #f5a623;color:#ffd28a;padding:8px 12px;border-radius:6px;display:none;font-size:14px}
 #panel{padding:12px 16px;background:#1b1b1b;box-sizing:border-box}
@@ -48,7 +50,7 @@ code{background:#222;padding:0 3px}
 #ficha{font-size:14px;line-height:1.5}
 </style></head><body>
 <header><h1>Nevados de Chillán: temperatura del cráter vista por Landsat 8 y 9, septiembre a noviembre 2026</h1>
-<div id="resumen" class="nota"></div></header>
+<div id="resumen" class="nota">Cargando los datos (unos 13 MB), espera unos segundos...</div></header>
 <div id="arriba">
 <div id="mapaCol">
 <div id="barraCapas"><b style="margin-right:4px">Imagen sobre el mapa:</b>
@@ -56,7 +58,7 @@ code{background:#222;padding:0 3px}
 <button data-capa="rgb">Color real</button>
 <button data-capa="swir">Falso color infrarrojo (calor)</button>
 <button data-capa="nada">Solo mapa de fondo</button>
-<label style="margin-left:10px"><input type="checkbox" id="verNube">Marcar nubes detectadas</label></div>
+<label style="margin-left:10px"><input type="checkbox" id="verNube">Marcar nubes detectadas</label><span id="leyNube" style="display:none;font-size:12px;width:100%">Celdas marcadas por USGS: <span style="color:#ff6b5b">■ nube</span> · <span style="color:#f5a623">■ borde de nube</span> · <span style="color:#5ac8fa">■ nubes altas delgadas</span> · <span style="color:#ff40ff">■ saturada en onda corta (material muy caliente, no es nube)</span></span></div>
 <div id="mapa"><div id="avisoCapa"></div></div>
 </div>
 <div id="panel">
@@ -66,16 +68,19 @@ code{background:#222;padding:0 3px}
 <label><input type="radio" name="area" value="enviada" checked>Polígono enviado por el equipo (cráter)</label><br>
 <label><input type="radio" name="area" value="lava">Zona de lava (calculada con las imágenes de noche)</label><br>
 <label><input type="radio" name="area" value="manual" disabled>Dibujada por ti en el mapa</label>
-<div class="nota" style="font-size:13px">Para dibujar, usa los botones de la izquierda del mapa (polígono o rectángulo). La tabla, los gráficos y la galería se recalculan para todas las fechas.</div>
-<label><input type="checkbox" id="sinNube">No usar las celdas tapadas por nubes al calcular la temperatura</label>
+<div class="nota" style="font-size:13px">Para dibujar, usa los botones de la izquierda del mapa (polígono o rectángulo). La tabla, los gráficos y la galería se recalculan para todas las fechas. Para volver al polígono del equipo o a la zona de lava, elige esa opción aquí arriba.</div>
+<label><input type="checkbox" id="sinNube">No usar las celdas marcadas como nube o borde de nube al calcular la temperatura (solo de día: de noche no hay detector)</label>
 <div><button id="bajarArea">Descargar el área (GeoJSON)</button></div>
 <div id="infoArea"></div>
 </fieldset>
 <fieldset><legend>Escala de colores de la temperatura</legend>
-<div class="fila">desde <input type="number" id="tmin" value="-20"> hasta <input type="number" id="tmax" value="60"> °C</div>
+<label><input type="checkbox" id="escAuto" checked>Ajustar la escala a cada fecha (desde 25 °C bajo el entorno hasta 80 °C sobre él)</label>
+<div class="fila">desde <input type="number" id="tmin" value="-20"> hasta <input type="number" id="tmax" value="60"> °C <span style="font-size:12px;color:#999">(al escribir un valor, la escala queda fija para todas las fechas)</span></div>
 <canvas id="cbar" width="340" height="12" style="width:100%"></canvas>
+<div id="cbarEt"></div>
+<div id="avisoEsc" class="aviso"></div>
 <div id="lectura">Pasa el mouse por el mapa para leer la temperatura</div>
-<div class="fila" style="margin-top:4px">Transparencia de la imagen <input type="range" id="op" min="0" max="1" step="0.05" value="0.85"></div>
+<div class="fila" style="margin-top:4px">Intensidad de la imagen <input type="range" id="op" min="0" max="1" step="0.05" value="0.85"> <span style="font-size:12px;color:#999">(a la izquierda se ve más el mapa de fondo)</span></div>
 </fieldset>
 </div></div>
 <div id="abajo">
@@ -103,10 +108,10 @@ code{background:#222;padding:0 3px}
 <div class="nota">
 <h2>Cómo leer esto</h2>
 <p><b>De dónde sale cada imagen.</b> <span class="chip equipo">equipo</span> las 8 pasadas de día que el equipo había reunido en OneDrive (23-sep a 18-nov). <span class="chip descargada_dia">descargada, día</span> las dos pasadas de día que faltaban y que estaban casi despejadas (7 y 15-sep). <span class="chip descargada_noche">descargada, noche</span> las 23 pasadas de noche. Todo viene de USGS (el servicio geológico de Estados Unidos, que opera Landsat). Se revisó su catálogo el 2-dic-2026: no hay más pasadas sobre el cráter en el período. La pasada de día del 26-nov (casi despejada según USGS) ya está en el catálogo, pero solo en versión preliminar de nivel 1, sin temperatura de superficie; se agregará cuando USGS publique su nivel 2, que para el 10-nov tardó dos semanas.</p>
-<p><b>Las columnas de la tabla.</b> <b>T máx</b> y <b>T media</b>: temperatura de la celda más caliente y promedio de las celdas del área. <b>Margen de error</b>: lo que USGS estima que puede equivocarse la temperatura de día en la celda más caliente (no existe para la noche). <b>Entorno</b>: temperatura típica de los 10 km alrededor (la mediana). <b>Más caliente que el entorno</b>: T máx menos el entorno; es la mejor forma de comparar fechas, porque descuenta si ese día estaba frío o tibio. <b>Nubes sobre el área</b>, <b>borde de nube</b> (franja que USGS agrega alrededor de cada nube por precaución), <b>nubes altas delgadas</b> (cirros), <b>sombra</b> y <b>nieve</b>: porcentaje de las celdas del área que el detector de nubes de USGS marca así. <b>Celdas saturadas</b>: celdas donde el infrarrojo de onda corta llegó al tope del sensor, señal de material muy caliente. <b>Nubes en la imagen completa</b>: lo que USGS informa para toda la escena de 185 km, solo como referencia.</p>
-<p><b>¿Por qué hay temperaturas bajo cero?</b> Son normales y tienen tres causas. (1) <b>Nieve</b>: en esta época el entorno del cráter, sobre 3.000 m, está nevado, y una superficie con nieve no pasa de 0 °C; por eso el entorno sale entre −5 y −20 °C. (2) <b>Nubes</b>: cuando una nube tapa el área, el satélite mide la temperatura del tope de la nube, que puede estar a −40 o −50 °C (23-sep y 1-oct). Ese día el satélite no vio el volcán. (3) <b>De noche</b> el valor no está corregido por la atmósfera ni por la emisividad (explicado más abajo). En el cráter con actividad, la temperatura sube a entre 60 y 95 °C.</p>
+<p><b>Las columnas de la tabla.</b> <b>Máximo</b> y <b>promedio</b>: temperatura de la celda más caliente y promedio de las celdas del área. <b>Margen de error</b>: lo que USGS estima que puede equivocarse la temperatura de día en la celda más caliente (no existe para la noche). <b>Entorno</b>: temperatura típica de los 10 km alrededor (la mediana). <b>Más caliente que el entorno</b>: el máximo menos el entorno; es la mejor forma de comparar fechas, porque descuenta si ese día estaba frío o tibio. <b>Nubes sobre el área</b>, <b>borde de nube</b> (franja que USGS agrega alrededor de cada nube por precaución), <b>nubes altas delgadas</b> (cirros), <b>sombra</b> y <b>nieve</b>: porcentaje de las celdas del área que el detector de nubes de USGS marca así. La nube y su borde se cuentan por separado, también en la ficha y en la galería. <b>Celdas saturadas</b>: celdas donde el infrarrojo de onda corta llegó al tope del sensor, señal de material muy caliente. <b>Nubes en la imagen completa</b>: lo que USGS informa para toda la escena de 185 km, solo como referencia.</p>
+<p><b>¿Por qué hay temperaturas bajo cero?</b> Son normales y tienen tres causas. (1) <b>Nieve</b>: en esta época el entorno del cráter, sobre 3.000 m, está nevado, y una superficie con nieve no pasa de 0 °C; por eso el entorno queda cerca de 0 °C de día y bajo cero de noche. (2) <b>Nubes</b>: cuando una nube tapa el área, el satélite mide la temperatura del tope de la nube, que puede estar a −40 o −50 °C (23-sep y 1-oct). Ese día el satélite no vio el volcán. (3) <b>De noche</b> el valor no está corregido por la atmósfera ni por la emisividad (explicado más abajo). En el cráter con actividad, la temperatura sube a entre 60 y 95 °C.</p>
 <p><b>Día y noche no se comparan en grados.</b> De día USGS entrega temperatura de superficie corregida, y el sol calienta las laderas. De noche solo existe la versión sin corregir, y la imagen puede estar corrida unas decenas de metros. La del 28-nov es una versión preliminar de USGS. La explicación completa está en «Por qué las imágenes de noche son distintas», más abajo.</p>
-<p><b>Nubes.</b> Una pasada de día sirve para el cráter si «nubes sobre el área» y «borde de nube» son bajos; la galería en color real permite confirmarlo. *La <b>sombra</b> no indica nube: el detector de USGS confunde la lava y la roca oscura con sombra de nube (más de tres cuartos del cráter el 25-oct, con cielo despejado). De noche no hay detector de nubes: una noche nublada se reconoce porque el entorno sale muy frío (bajo −25 °C) y el área casi no está más caliente que el entorno.</p>
+<p><b>Nubes.</b> Lo que decide si el máximo de un día sirve es si la celda más caliente está despejada. Si el detector de USGS la marca como nube o borde de nube, el máximo puede ser de la nube: la ficha lo advierte y el gráfico dibuja ese punto hueco. Si está despejada, el máximo es del suelo aunque haya nubes en otra parte del área (el promedio sí puede quedar afectado). La galería en color real permite confirmarlo. *La <b>sombra</b> no indica nube: el detector de USGS confunde la lava y la roca oscura con sombra de nube (más de tres cuartos del cráter el 25-oct, con cielo despejado). De noche no hay detector de nubes: una noche nublada se reconoce porque el entorno sale muy frío (bajo −25 °C) y el área casi no está más caliente que el entorno.</p>
 <p><b>Zona de lava.</b> Son las celdas que, de noche, estuvieron más de 15 °C sobre su entorno en al menos 2 noches. Se usa la noche porque, sin sol, una celda solo queda mucho más caliente que su entorno si tiene calor propio. Control: en las 9 noches entre el 1-sep y el 3-oct no marca ninguna celda; en las noches con actividad marca entre 120 y 228. El contorno sale más ancho que la lava real, porque el sensor de temperatura ve en píxeles de 100 m. Es la zona caliente (cráter más flujo), no el borde exacto de la lava.</p>
 <p><b>Las imágenes del mapa.</b> <b>Temperatura</b>: banda térmica (banda 10). <b>Color real</b>: como lo vería el ojo. <b>Falso color infrarrojo</b>: bandas de onda corta (1,6 y 2,2 µm). De día, la nieve sale azul y lo incandescente brilla rojo o amarillo. De noche no hay sol, así que todo queda negro salvo lo que tiene calor intenso (lava, fuego). Estas bandas tienen celdas de 30 m y detectan focos que la banda térmica, de 100 m, diluye.</p>
 
@@ -122,7 +127,7 @@ code{background:#222;padding:0 3px}
 <ol>
 <li><b>Datos de origen.</b> Producto oficial de USGS, Landsat Collection 2. De día: nivel 2 (path 233, row 085, pasada de las 14:34 UTC). De noche: nivel 1 (paths 119 y 120, entre 03:18 y 03:25 UTC). Solo se lee una ventana de 10 km alrededor del cráter.</li>
 <li><b>Temperatura de día.</b> El valor guardado (DN) se convierte con <code>T [K] = DN × 0,00341802 + 149,0</code>, coeficientes del metadato (MTL) de cada escena, iguales a los que USGS publica para este producto. Resta 273,15 para °C. Este producto ya está corregido por atmósfera y emisividad (Malakar y otros, 2018). USGS entrega además su margen de error en kelvin (banda ST_QA); un kelvin equivale a un grado Celsius de diferencia.</li>
-<li><b>Temperatura de noche.</b> USGS no produce nivel 2 de noche. Primero se pasa el DN a radiancia, <code>L = ML × DN + AL</code>. Después, a temperatura de brillo, <code>T = K2 / ln(K1 / L + 1)</code>, la fórmula que publica USGS para el nivel 1. ML, AL, K1 y K2 se leen del MTL de cada escena (Landsat 8: ML 3,342×10⁻⁴, AL 0,1, K1 774,8853, K2 1321,0789; Landsat 9: ML 3,8×10⁻⁴, AL 0,1, K1 799,0284, K2 1329,2405, iguales en las 35 escenas bajadas).</li>
+<li><b>Temperatura de noche.</b> USGS no produce nivel 2 de noche. Primero se pasa el DN a radiancia, <code>L = ML × DN + AL</code>. Después, a temperatura de brillo, <code>T = K2 / ln(K1 / L + 1)</code>, la fórmula que publica USGS para el nivel 1. ML, AL, K1 y K2 se leen del MTL de cada escena (Landsat 8: ML 3,342×10⁻⁴, AL 0,1, K1 774,8853, K2 1321,0789; Landsat 9: ML 3,8×10⁻⁴, AL 0,1, K1 799,0284, K2 1329,2405, iguales en las 35 escenas de noche bajadas: algunas noches tienen dos escenas vecinas que cubren el cráter).</li>
 <li><b>Infrarrojo de noche.</b> Bandas 5, 6 y 7 pasadas a radiancia con los coeficientes del MTL de cada escena, con la misma escala de color en todas las noches.</li>
 <li><b>Grilla común.</b> Todas las fechas se reproyectan, con vecino más cercano (sin promediar píxeles), a una misma grilla de 333 × 333 celdas de 30 m. Una misma celda es el mismo lugar en todas las fechas.</li>
 <li><b>Celdas del área.</b> Una celda pertenece al área si su centro cae dentro del polígono. Si parte del área queda fuera de la imagen, el visor lo avisa y solo usa las celdas de adentro.</li>
@@ -137,6 +142,7 @@ code{background:#222;padding:0 3px}
 <li><b>Ubicación.</b> La imagen Landsat calza con el relieve del mapa de fondo. Lo caliente aparece en el mismo lugar de día y de noche.</li>
 <li><b>Zona de lava.</b> No marca nada en noches sin actividad y sí marca el cráter en las noches con actividad.</li>
 <li><b>Auditoría externa.</b> Un revisor sin contexto previo auditó el código y los datos: 25 hallazgos, ninguno grave. Lo corregido y lo pendiente está en <a href="https://github.com/MendozaVolcanic/Chillan-Landsat-Termico/tree/main/auditoria" target="_blank">auditoria/RESPUESTA.md</a>.</li>
+<li><b>Auditoría de uso.</b> Otro revisor sin contexto usó la página con clics reales, en cada fecha y cada área: 27 hallazgos sobre controles y textos. Lo corregido está en <a href="https://github.com/MendozaVolcanic/Chillan-Landsat-Termico/tree/main/auditoria/uso_2026-12-02" target="_blank">auditoria/uso_2026-12-02/RESPUESTA_USO.md</a>.</li>
 </ul>
 
 <h2>Limitaciones conocidas</h2>
@@ -173,6 +179,7 @@ const P=[[0,0,4],[12,8,38],[36,12,79],[66,10,104],[93,18,110],[120,28,109],[147,
 function col(f){f=Math.min(1,Math.max(0,f))*(P.length-1);const i=Math.floor(f),k=f-i,a=P[i],b=P[Math.min(i+1,P.length-1)];return a.map((v,j)=>v+(b[j]-v)*k)}
 function dec16(s){const b=atob(s),a=new Int16Array(b.length/2);for(let i=0;i<a.length;i++){const v=b.charCodeAt(2*i)|(b.charCodeAt(2*i+1)<<8);a[i]=v>32767?v-65536:v}return a}
 function dec8(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<a.length;i++)a[i]=b.charCodeAt(i);return a}
+const DL=L.drawLocal;Object.assign(DL.draw.toolbar.buttons,{polygon:'Dibujar un polígono',rectangle:'Dibujar un rectángulo'});Object.assign(DL.draw.toolbar.actions,{title:'Cancelar el dibujo',text:'Cancelar'});Object.assign(DL.draw.toolbar.finish,{title:'Terminar el dibujo',text:'Terminar'});Object.assign(DL.draw.toolbar.undo,{title:'Borrar el último punto',text:'Borrar último punto'});Object.assign(DL.draw.handlers.polygon.tooltip,{start:'Haz clic para empezar el polígono.',cont:'Haz clic para seguir dibujando.',end:'Haz clic en el primer punto para cerrarlo.'});DL.draw.handlers.rectangle.tooltip.start='Mantén apretado el botón y arrastra.';DL.draw.handlers.simpleshape.tooltip.end='Suelta el botón para terminar.';Object.assign(DL.edit.toolbar.buttons,{edit:'Editar el área',editDisabled:'No hay área para editar'});Object.assign(DL.edit.toolbar.actions.save,{title:'Guardar los cambios',text:'Guardar'});Object.assign(DL.edit.toolbar.actions.cancel,{title:'Deshacer los cambios',text:'Cancelar'});Object.assign(DL.edit.handlers.edit.tooltip,{text:'Arrastra los vértices para cambiar el área.',subtext:'«Cancelar» deshace los cambios.'});
 const map=L.map('mapa',{zoomSnap:0.25});
 L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Esri World Imagery'}).addTo(map);
 const dibujos=new L.FeatureGroup().addTo(map);
@@ -195,15 +202,17 @@ for(const i of celdas){const v=e.Q?e.Q[i]:255;if(v!==255){q++;for(let b=0;b<6;b+
 const t=e.T[i];if(t===SIN)continue;if(sinN&&v!==255&&(v&17))continue;k++;s+=t;if(t>mx){mx=t;imx=i}}
 const pc=b=>q?Math.round(100*c[b]/q):null;const tmax=k?mx/10:null;
 const inc=e.I&&imx>=0&&e.I[imx]!==255?e.I[imx]/10:null;
-return{tmax,tmed:k?s/k/10:null,n:k,inc,anom:tmax===null?null:tmax-e.fondo,nube:pc(0),cirro:pc(1),sombra:pc(2),nieve:pc(3),borde:pc(4),sat:e.Q?c[5]:null}});
+const qmx=e.Q&&imx>=0?e.Q[imx]:255,maxNube=qmx!==255&&(qmx&17)>0;
+return{tmax,tmed:k?s/k/10:null,n:k,inc,maxNube,anom:tmax===null?null:tmax-e.fondo,nube:pc(0),cirro:pc(1),sombra:pc(2),nieve:pc(3),borde:pc(4),sat:e.Q?c[5]:null}});
 tabla();graf();ficha();galeria()}
 const ORIG={equipo:'equipo',descargada_dia:'descargada, día',descargada_noche:'descargada, noche'};
 const f1=v=>v===null?'':v.toFixed(1),pcT=v=>v===null?'':v+'%';
-function nubladoDia(s){return s.nube!==null&&s.nube+s.borde>=50}
+function nubladoDia(s){return !!s.maxNube}
 function nubladaNoche(e){return e.tipo==='noche'&&e.fondo<-25}
 function barra(v){return v===null?'<span style="color:#777">no hay detector</span>':`<span class="barra" style="width:${v*0.5}px;background:${v>=50?'#e74c3c':'#c0392b'}"></span>${v}%`}
 function tabla(){const f=[...document.querySelectorAll('.filtro:checked')].map(x=>x.value);visibles=ESC.map((e,i)=>i).filter(i=>f.includes(ESC[i].tipo));
-$('tb').innerHTML=visibles.map(i=>{const e=ESC[i],s=stats[i];return`<tr data-i="${i}" class="${i===cur?'sel':''}"><td>${e.fecha}</td><td class="${e.tipo}">${e.tipo==='dia'?'día':'noche'} ${e.hora}</td><td><span class="chip ${e.origen}">${ORIG[e.origen]}</span></td><td>${f1(s.tmax)}</td><td>${s.inc===null?'':s.inc.toFixed(1)}</td><td>${f1(s.tmed)}</td><td>${e.fondo.toFixed(1)}</td><td>${f1(s.anom)}</td><td>${barra(s.nube)}</td><td>${pcT(s.borde)}</td><td>${pcT(s.cirro)}</td><td>${pcT(s.sombra)}</td><td>${pcT(s.nieve)}</td><td>${s.sat===null?'':s.sat}</td><td>${e.nube_escena===undefined?'':e.nube_escena+'%'}</td></tr>`}).join('');
+$('tb').innerHTML=visibles.length?'':'<tr><td colspan="15" style="text-align:left;color:#ffc266">Marca «pasadas de día» o «pasadas de noche» para ver datos.</td></tr>';
+$('tb').innerHTML+=visibles.map(i=>{const e=ESC[i],s=stats[i];return`<tr data-i="${i}" class="${i===cur?'sel':''}"><td>${e.fecha}</td><td class="${e.tipo}">${e.tipo==='dia'?'día':'noche'} ${e.hora}</td><td><span class="chip ${e.origen}">${ORIG[e.origen]}</span></td><td>${f1(s.tmax)}</td><td>${s.inc===null?'':s.inc.toFixed(1)}</td><td>${f1(s.tmed)}</td><td>${e.fondo.toFixed(1)}</td><td>${f1(s.anom)}</td><td>${barra(s.nube)}</td><td>${pcT(s.borde)}</td><td>${pcT(s.cirro)}</td><td>${pcT(s.sombra)}</td><td>${pcT(s.nieve)}</td><td>${s.sat===null?'':s.sat}</td><td>${e.nube_escena===undefined?'':e.nube_escena+'%'}</td></tr>`}).join('');
 [...$('tb').children].forEach(r=>r.onclick=()=>{ir(+r.dataset.i);window.scrollTo({top:0,behavior:'smooth'})})}
 function ejeX(c,pl,pr){const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);return f=>pl+(Date.parse(f)-t0)/(t1-t0)*(c.width-pl-pr)}
 function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=46,pr=14,pt=24,pb=26;x.clearRect(0,0,W,H);
@@ -219,11 +228,12 @@ if(series.includes('tmax')||series.includes('anom'))[['dia','#ffb347'],['noche',
 ii.forEach(i=>{const a=X(ESC[i].fecha),b=Y(val(i)),dud=nubladoDia(stats[i])||nubladaNoche(ESC[i]);x.beginPath();x.arc(a,b,i===cur?7:4.5,0,7);
 if(dud){x.strokeStyle=cl;x.lineWidth=2;x.stroke();x.lineWidth=1}else{x.fillStyle=cl;x.fill()}if(i===cur){x.strokeStyle='#fff';x.stroke()}})});}
 x.font='13px sans-serif';x.fillStyle='#ffb347';x.fillText('naranjo: de día',pl+6,15);x.fillStyle='#8ab4ff';x.fillText('azul: de noche',pl+115,15);x.fillStyle='#ccc';x.fillText((sel==='tmed'?'':'● línea continua: '+(sel==='anom'?'píxel máximo menos el entorno':'máximo (píxel más caliente)')+'   ')+(series.includes('tmed')?'■ línea cortada: promedio del área   ':'')+'○ hueco: probablemente había nubes',pl+225,15);
-c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b=vis[0],bd=1e9;vis.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined)ir(b)};
+c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b=vis[0],bd=1e9;vis.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined){ir(b);window.scrollTo({top:0,behavior:'smooth'})}};
 grafNube(pl,pr)}
 function grafNube(pl,pr){const c=$('grafNube'),x=c.getContext('2d'),W=c.width,H=c.height,pt=24,pb=8,h=H-pt-pb,Y=v=>pt+h-v/100*h,X=ejeX(c,pl,pr);x.clearRect(0,0,W,H);
 x.font='13px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';[0,50,100].forEach(v=>{x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+'%',6,Y(v)+4)});
-x.fillStyle='#ddd';x.fillText('Rojo: nubes sobre el área. Naranjo, encima: borde de nube. Celeste: nubes altas delgadas. De noche no hay detector de nubes (marca gris).',pl+6,15);
+x.fillStyle='#ddd';x.fillText('Rojo: nube sobre el área. Naranjo, encima: borde de nube. Celeste: nubes altas delgadas. El número es nube más borde. De noche no hay detector de nubes (marca gris).',pl+6,15);
+c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b,bd=1e9;visibles.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined){ir(b);window.scrollTo({top:0,behavior:'smooth'})}};
 visibles.forEach(i=>{const s=stats[i],xx=X(ESC[i].fecha);
 if(s.nube===null){x.fillStyle='#555';x.fillRect(xx-1,Y(6),2,6*h/100);return}
 x.fillStyle='#e74c3c';x.fillRect(xx-7,Y(s.nube),14,s.nube/100*h);
@@ -238,32 +248,40 @@ const lado=Math.max(x1-x0,y1-y0)*1.8+20,cx=(x0+x1)/2,cy=(y0+y1)/2,sx=cx-lado/2,s
 g.innerHTML='';
 visibles.forEach(i=>{const e=ESC[i],s=stats[i],src=e.tipo==='dia'?e.rgb:e.swir;const div=document.createElement('div');div.className='mini'+(i===cur?' sel':'');div.dataset.i=i;
 const cv=document.createElement('canvas');cv.width=cv.height=220;div.appendChild(cv);
-const nub=e.tipo==='dia'?(s.nube===null?'':`nubes ${s.nube+s.borde}%`):(nubladaNoche(e)?'probable nube':'');
-div.insertAdjacentHTML('beforeend',`<b>${e.fecha}</b> <span class="${e.tipo}">${e.tipo==='dia'?'día':'noche'}</span><br>${e.tipo==='dia'?'color real':'infrarrojo de noche'}<br>T máx ${f1(s.tmax)} °C ${nub?`<span class="${(nubladoDia(s)||nubladaNoche(e))?'aviso':''}">· ${nub}</span>`:''}`);
+const nub=e.tipo==='dia'?(s.nube===null?'':`nube ${s.nube}%, borde ${s.borde}%`+(s.maxNube?', máximo en nube':'')):(nubladaNoche(e)?'probable nube':'');
+div.insertAdjacentHTML('beforeend',`<b>${e.fecha}</b> <span class="${e.tipo}">${e.tipo==='dia'?'día':'noche'}</span><br>${e.tipo==='dia'?'color real':'infrarrojo de noche'}<br>máximo ${f1(s.tmax)} °C ${nub?`<span class="${(nubladoDia(s)||nubladaNoche(e))?'aviso':''}">· ${nub}</span>`:''}`);
 div.onclick=()=>{ir(i);window.scrollTo({top:0,behavior:'smooth'})};g.appendChild(div);
 const x=cv.getContext('2d');const dibujar=()=>{x.fillStyle='#000';x.fillRect(0,0,220,220);if(src){const im=cargarImg(src);if(im.complete&&im.naturalWidth){x.imageSmoothingEnabled=false;x.drawImage(im,sx,sy,lado,lado,0,0,220,220)}else im.addEventListener('load',dibujar,{once:true})}else{x.fillStyle='#888';x.font='13px sans-serif';x.fillText('sin imagen',75,110)}
-x.strokeStyle=document.querySelector('input[name=area]:checked').value==='lava'?'#39ff14':'#00e5ff';x.lineWidth=2;rs.forEach(r=>{x.beginPath();r.forEach(([a,b],k)=>{const px=(a-sx)/lado*220,py=(b-sy)/lado*220;k?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.stroke()})};dibujar()})}
-function imgTemp(e){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),lo=+$('tmin').value,hi=+$('tmax').value;
+x.strokeStyle=COLOR_AREA[areaActual()];x.lineWidth=2;rs.forEach(r=>{x.beginPath();r.forEach(([a,b],k)=>{const px=(a-sx)/lado*220,py=(b-sy)/lado*220;k?x.lineTo(px,py):x.moveTo(px,py)});x.closePath();x.stroke()})};dibujar()})}
+let escOk=[-20,60];
+function rango(e){if($('escAuto').checked){const lo=Math.round(e.fondo)-25;$('tmin').value=lo;$('tmax').value=lo+105}
+const a=$('tmin').value,b=$('tmax').value;let msg='';
+if(a===''||b==='')msg='Escribe los dos valores de la escala.';else if(+b<=+a)msg='«hasta» tiene que ser mayor que «desde».';else escOk=[+a,+b];
+$('avisoEsc').textContent=msg?msg+` Se sigue usando ${escOk[0]} a ${escOk[1]} °C.`:'';
+const[lo,hi]=escOk,m=(lo+hi)/2;$('cbarEt').innerHTML=`<span>${lo} °C</span><span>${m} °C</span><span>${hi} °C</span>`;return escOk}
+function imgTemp(e){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N),[lo,hi]=rango(e);
 for(let i=0;i<N*N;i++){const v=e.T[i];if(v===SIN)continue;const k=col((v/10-lo)/(hi-lo));im.data[4*i]=k[0];im.data[4*i+1]=k[1];im.data[4*i+2]=k[2];im.data[4*i+3]=255}x.putImageData(im,0,0);return c.toDataURL()}
 function imgNube(e){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),im=x.createImageData(N,N);
 for(let i=0;i<N*N;i++){const v=e.Q[i];if(v===255)continue;let k=null;if(v&32)k=[255,0,255,220];else if(v&1)k=[231,76,60,170];else if(v&16)k=[243,156,18,140];else if(v&2)k=[90,200,250,150];if(k)im.data.set(k,4*i)}x.putImageData(im,0,0);return c.toDataURL()}
 const NO_HAY={rgb:'De noche no hay luz: no existe imagen en color real para esta pasada. Prueba «Temperatura» o «Falso color infrarrojo».',swir:'Esta pasada no tiene bandas infrarrojas de onda corta.'};
-function botones(){const e=ESC[cur];document.querySelectorAll('#barraCapas button').forEach(b=>{const k=b.dataset.capa,hay=k==='temp'||k==='nada'||!!e[k];b.disabled=!hay;b.title=hay?'':NO_HAY[k];b.classList.toggle('activo',k===capaSel)});
+function botones(vista){const e=ESC[cur];document.querySelectorAll('#barraCapas button').forEach(b=>{const k=b.dataset.capa,hay=k==='temp'||k==='nada'||!!e[k];b.classList.toggle('nohay',!hay);b.title=hay?'':NO_HAY[k];b.classList.toggle('activo',k===vista)});
 $('verNube').disabled=!e.Q;$('verNube').parentElement.title=e.Q?'':'De noche no hay detector de nubes'}
 function pintar(){const e=ESC[cur];[capa,capaNube].forEach(l=>l&&map.removeLayer(l));capa=capaNube=null;let aviso='';
 let k=capaSel;if(k!=='temp'&&k!=='nada'&&!e[k]){aviso=NO_HAY[k]+' Se muestra la temperatura.';k='temp'}
 const url=k==='temp'?imgTemp(e):k==='nada'?null:e[k];
 if(url){capa=L.imageOverlay(url,D.bounds,{opacity:+$('op').value}).addTo(map);capa.getElement().style.imageRendering='pixelated'}
 if($('verNube').checked){if(e.Q){capaNube=L.imageOverlay(imgNube(e),D.bounds).addTo(map);capaNube.getElement().style.imageRendering='pixelated'}else aviso+=(aviso?' ':'')+'De noche no hay detector de nubes.'}
-dibujos.eachLayer(l=>l.bringToFront());botones();
+dibujos.eachLayer(l=>l.bringToFront());botones(k);$('leyNube').style.display=$('verNube').checked&&e.Q?'inline':'none';
 const av=$('avisoCapa');av.textContent=aviso;av.style.display=aviso?'block':'none'}
 function ficha(){const e=ESC[cur],s=stats[cur]||{};let av='';
-if(e.tipo==='dia'&&nubladoDia(s))av+=`<br><span class="aviso">⚠ Había nubes sobre el área (${s.nube+s.borde} % de las celdas). Donde hay nube, el satélite midió la temperatura de la nube y no la del suelo: este dato no sirve para el cráter. Puedes confirmarlo con «Color real».</span>`;
-else if(e.tipo==='dia'&&s.nube!==null)av+=`<br><span class="ok">Área despejada: ${s.nube+s.borde} % de nubes.</span>`;
-if(e.tipo==='noche')av+=`<br><span class="noche">Pasada de noche: sin imagen en color ni detector de nubes.</span>`+(nubladaNoche(e)?` <span class="aviso">⚠ El entorno salió muy frío (${e.fondo.toFixed(0)} °C): probablemente había nubes y el valor no es del suelo.</span>`:'');
+if(e.tipo==='dia'&&s.nube!==null){const cob=`nube en el ${s.nube} % del área y borde de nube en el ${s.borde} %`;
+if(nubladoDia(s))av+=`<br><span class="aviso">⚠ La celda más caliente está marcada como nube o borde de nube (${cob}). El máximo puede ser la temperatura de la nube y no la del suelo. Confírmalo con «Color real».</span>`;
+else if(s.nube+s.borde>0)av+=`<br>Nubes: ${cob}. <span class="ok">La celda más caliente está despejada: el máximo es del suelo.</span>`+(s.nube+s.borde>=50?' <span class="aviso">El promedio sí puede estar afectado.</span>':'');
+else av+=`<br><span class="ok">Sin nubes sobre el área.</span>`}
+if(e.tipo==='noche')av+=`<br><span class="noche">Pasada de noche: en Chile, cerca de la medianoche entre el día anterior y esta fecha. Sin imagen en color ni detector de nubes.</span>`+(nubladaNoche(e)?` <span class="aviso">⚠ El entorno salió muy frío (${e.fondo.toFixed(0)} °C): probablemente había nubes y el valor no es del suelo.</span>`:'');
 if(e.nivel.endsWith('RT'))av+='<br><span class="aviso">Versión preliminar de USGS: puede cambiar levemente.</span>';
-$('ficha').innerHTML=`<div style="font-size:17px;margin:6px 0"><b>${e.fecha}</b> <span class="${e.tipo}">${e.tipo==='dia'?'de día':'de noche'}, ${e.hora} UTC</span></div>${e.satelite} <span class="chip ${e.origen}">${ORIG[e.origen]}</span><br>Temperatura máxima en el área: <b>${s.tmax==null?'sin dato':s.tmax.toFixed(1)+' °C'}</b>${s.inc!=null?' (± '+s.inc.toFixed(1)+' °C)':''}<br>Promedio del área: ${s.tmed==null?'sin dato':s.tmed.toFixed(1)+' °C'} · entorno: ${e.fondo.toFixed(1)} °C${av}`}
-function ir(i){if(i===undefined)return;cur=i;$('sl').value=Math.max(0,visibles.indexOf(i));pintar();ficha();[...$('tb').children].forEach(r=>r.className=+r.dataset.i===i?'sel':'');document.querySelectorAll('.mini').forEach(m=>m.classList.toggle('sel',+m.dataset.i===i));graf()}
+$('ficha').innerHTML=`<div style="font-size:17px;margin:6px 0"><b>${e.fecha}</b> <span class="${e.tipo}">${e.tipo==='dia'?'de día':'de noche'}, ${e.hora} UTC</span></div>${e.satelite} <span class="chip ${e.origen}">${ORIG[e.origen]}</span><br>${e.tipo==='noche'?'Temperatura de brillo máxima (sin corregir)':'Temperatura máxima'} en el área: <b>${s.tmax==null?'sin dato':s.tmax.toFixed(1)+' °C'}</b>${s.inc!=null?' (± '+s.inc.toFixed(1)+' °C)':''}<br>Promedio del área: ${s.tmed==null?'sin dato':s.tmed.toFixed(1)+' °C'} · entorno: ${e.fondo.toFixed(1)} °C${av}`}
+function ir(i){if(i===undefined)return;cur=i;const k_=visibles.indexOf(i);$('sl').value=Math.max(0,k_);$('prev').disabled=k_<=0;$('next').disabled=k_<0||k_>=visibles.length-1;pintar();ficha();[...$('tb').children].forEach(r=>r.className=+r.dataset.i===i?'sel':'');document.querySelectorAll('.mini').forEach(m=>m.classList.toggle('sel',+m.dataset.i===i));graf()}
 function paso(d){let k=visibles.indexOf(cur);k=Math.max(0,Math.min(visibles.length-1,(k<0?0:k)+d));ir(visibles[k])}
 const COLOR_AREA={enviada:'#00e5ff',lava:'#39ff14',manual:'#ff4fd8'};
 function ponerArea(tipo){dibujos.clearLayers();L.geoJSON(tipo==='lava'?D.lava:D.area,{style:{color:COLOR_AREA[tipo],weight:2,fillOpacity:0.05}}).eachLayer(l=>dibujos.addLayer(l));document.querySelector(`input[name=area][value=${tipo}]`).checked=true;calcular()}
@@ -279,11 +297,13 @@ map.fitBounds(D.bounds);map.setZoom(14);
 map.on(L.Draw.Event.CREATED,ev=>{ultimaManual=ev.layer;dibujos.clearLayers();ev.layer.setStyle({color:COLOR_AREA.manual,weight:2,fillOpacity:0.05});dibujos.addLayer(ev.layer);const m=document.querySelector('input[name=area][value=manual]');m.disabled=false;m.checked=true;calcular()});
 map.on('draw:edited',()=>{if(areaActual()!=='manual'){let l=null;dibujos.eachLayer(x=>l=l||x);ultimaManual=l;const m=document.querySelector('input[name=area][value=manual]');m.disabled=false;m.checked=true}calcular()});
 document.querySelectorAll('input[name=area]').forEach(r=>r.onchange=()=>{if(r.value==='manual'){if(ultimaManual){dibujos.clearLayers();dibujos.addLayer(ultimaManual);calcular()}}else ponerArea(r.value)});
-map.on('mousemove',ev=>{const[a,b]=aPix(ev.latlng),i=Math.floor(a),j=Math.floor(b);let t='fuera de la imagen';if(i>=0&&j>=0&&i<N&&j<N){const v=ESC[cur].T[j*N+i];t=v===SIN?'sin dato':(v/10).toFixed(1)+' °C'}$('lectura').textContent=`${ev.latlng.lat.toFixed(5)}, ${ev.latlng.lng.toFixed(5)}  →  ${t}`});
+map.on('mousemove',ev=>{const[a,b]=aPix(ev.latlng),i=Math.floor(a),j=Math.floor(b);let t='fuera de la imagen';if(i>=0&&j>=0&&i<N&&j<N){const v=ESC[cur].T[j*N+i];const e=ESC[cur],q=e.Q?e.Q[j*N+i]:255;t=v===SIN?'sin dato':(v/10).toFixed(1)+' °C'+(e.tipo==='noche'?' (temperatura de brillo, sin corregir)':'')+(q!==255&&(q&1)?' (marcada como nube)':q!==255&&(q&16)?' (borde de nube)':'')}$('lectura').textContent=`${ev.latlng.lat.toFixed(5)}, ${ev.latlng.lng.toFixed(5)}  →  ${t}`});
 document.querySelectorAll('#barraCapas button').forEach(b=>b.onclick=()=>{capaSel=b.dataset.capa;pintar()});
 $('sl').oninput=()=>ir(visibles[+$('sl').value]);$('prev').onclick=()=>paso(-1);$('next').onclick=()=>paso(1);
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type==='number')return;if(e.key==='ArrowLeft')paso(-1);if(e.key==='ArrowRight')paso(1)});
-document.querySelectorAll('#verNube,#tmin,#tmax').forEach(x=>x.onchange=()=>{pintar();ficha()});
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;if(e.key==='ArrowLeft')paso(-1);if(e.key==='ArrowRight')paso(1)});
+$('verNube').onchange=()=>{pintar();ficha()};
+document.querySelectorAll('#tmin,#tmax').forEach(x=>x.onchange=()=>{$('escAuto').checked=false;pintar()});
+$('escAuto').onchange=pintar;
 document.querySelectorAll('input[name=serie]').forEach(x=>x.onchange=graf);
 $('sinNube').onchange=calcular;
 $('op').oninput=()=>capa&&capa.setOpacity(+$('op').value);
