@@ -1,6 +1,28 @@
 # Estado del proyecto (traspaso)
 
-## 2026-12-02, sesión 2, segunda parte: pendientes cerrados
+## 2026-12-02, sesión 2, tercera parte: comprensión
+
+**Verificado en el sitio publicado** (commit `e219a42`): 19 de 19 pruebas contra el sitio público. El gráfico se revisó en una captura.
+
+**Origen:** Nicolás preguntó por qué había noches con temperaturas altas y otras con «huecos bajo 0», si de noche no se calculaba temperatura. Dos auditorías (valores y uso) no habían visto esa confusión. Un revisor sin contexto usó la página como geólogo (`auditoria/comprension_2026-12-02/`, 18 hallazgos, 17 corregidos).
+
+**Hecho:**
+- **El gráfico no une las pasadas con nubes a la curva.** Van en una franja «nubes» al pie, sin valor. Antes la curva caía a −20 o −35 °C y parecía que la actividad se apagaba.
+- Sobre el gráfico se explica que de noche sí se mide: es temperatura de brillo, sin corregir. Tabla, galería y botón lo dicen también.
+- «¿Por qué hay valores bajo cero?» reescrito con datos. Con el polígono del cráter, 14 de los 16 máximos bajo cero son de nubes, y elegir el área no ayuda porque la nube tapa el cráter. Los otros 2 son noches frías antes de la actividad (8 y 9-sep). La columna «Entorno» no depende del área.
+- **Se corrigió una afirmación falsa:** «no hubo actividad hasta el 3-oct». 5 de esas 9 noches estaban nubladas, así que el inicio quedó entre el 17-sep y el 10-oct.
+- Evolución de la zona caliente noche a noche: 4 celdas el 10-oct, 134 el 18-oct y 228 el 27-nov. La ficha de cada noche lo muestra.
+- La tabla marca las noches nubladas. La página abre en la última pasada despejada.
+
+**Pendientes:**
+1. Hacia el 10-dic, nivel 2 del 26-nov y versión T2 del 28-nov. Al regenerar, correr `python -m pytest tests -q`.
+2. C13: el 27-nov hay brillo al norte del cráter, fuera del área, sin investigar.
+3. SOSPECHA: inversión térmica en noche despejada; 4 y 20-nov dudosas (bajo cero en la banda térmica, con brillo en la onda corta).
+4. Abrir el CSV «para Excel» en un Excel real.
+
+**Lección:** una auditoría de valores y una de uso no ven si la página comunica. Hace falta un tercer eje: un revisor que intente responder las preguntas del usuario final solo con la página. Una curva que une datos inválidos con válidos produce una conclusión falsa aunque cada punto esté bien calculado.
+
+## 2026-12-02, sesión 2, segunda parte: pendientes cerrados (histórico)
 
 **Verificado en el sitio publicado** (commit `1ca6849`): `python -m pytest tests -q` con `URL_VISOR` apuntando al sitio da 19 de 19, consola sin errores.
 
@@ -17,7 +39,7 @@
 **Lecciones:**
 - Un umbral de temperatura absoluta para detectar nubes confunde «noche fría» con «nube». La física del terreno (gradiente con la altitud) separó las noches sin traslape.
 - El instrumento del auditor tenía un sesgo: `dif` daba 1,0 si las capturas difieren en 2 px de alto. Lo detectó quien escribió las pruebas. Cualquier diferencia de imágenes tiene que comparar la zona común.
-- Antes de commitear salidas de herramientas, buscar rutas locales (`git grep nmend HEAD` tiene que dar vacío; el repo es público).
+- Antes de commitear salidas de herramientas, buscar rutas locales (`git grep "C:.Users" HEAD` tiene que dar vacío; el repo es público).
 
 ## 2026-12-02, cierre de la sesión 2 (primera parte, histórico)
 
