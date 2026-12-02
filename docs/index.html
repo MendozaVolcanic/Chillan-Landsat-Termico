@@ -89,14 +89,16 @@ code{background:#222;padding:0 3px}
 <div id="galeria"></div>
 
 <h2>Temperatura en el área, fecha a fecha</h2>
-<div class="fila"><label><input type="radio" name="serie" value="tmax" checked>Temperatura máxima en el área</label>
-<label><input type="radio" name="serie" value="anom">Cuánto más caliente que el entorno (recomendado para comparar fechas)</label></div>
+<div class="fila"><label><input type="radio" name="serie" value="ambas" checked>Máximo (píxel más caliente) y promedio del área</label>
+<label><input type="radio" name="serie" value="tmax">Solo el máximo (píxel más caliente)</label>
+<label><input type="radio" name="serie" value="tmed">Solo el promedio del área</label>
+<label><input type="radio" name="serie" value="anom">Cuánto más caliente que el entorno el píxel máximo (recomendado para comparar fechas)</label></div>
 <canvas id="graf" class="g" width="1400" height="240" style="height:240px"></canvas>
 <h2>Nubes sobre el área, en cada pasada de día</h2>
 <canvas id="grafNube" class="g" width="1400" height="150" style="height:150px"></canvas>
 
 <h2>Tabla de todas las pasadas</h2>
-<table><thead><tr><th>Fecha</th><th>Pasada</th><th>Origen</th><th>T máx<br>°C</th><th>Margen de error<br>± °C</th><th>T media<br>°C</th><th>Entorno<br>°C</th><th>Más caliente que<br>el entorno, °C</th><th>Nubes sobre<br>el área</th><th>Borde<br>de nube</th><th>Nubes altas<br>delgadas</th><th>Sombra*</th><th>Nieve</th><th>Celdas<br>saturadas</th><th>Nubes en la<br>imagen completa</th></tr></thead><tbody id="tb"></tbody></table>
+<table><thead><tr><th>Fecha</th><th>Pasada</th><th>Origen</th><th>Máximo: píxel<br>más caliente, °C</th><th>Margen de error<br>± °C</th><th>Promedio<br>del área, °C</th><th>Entorno<br>°C</th><th>Más caliente que<br>el entorno, °C</th><th>Nubes sobre<br>el área</th><th>Borde<br>de nube</th><th>Nubes altas<br>delgadas</th><th>Sombra*</th><th>Nieve</th><th>Celdas<br>saturadas</th><th>Nubes en la<br>imagen completa</th></tr></thead><tbody id="tb"></tbody></table>
 
 <div class="nota">
 <h2>Cómo leer esto</h2>
@@ -191,17 +193,18 @@ $('tb').innerHTML=visibles.map(i=>{const e=ESC[i],s=stats[i];return`<tr data-i="
 [...$('tb').children].forEach(r=>r.onclick=()=>{ir(+r.dataset.i);window.scrollTo({top:0,behavior:'smooth'})})}
 function ejeX(c,pl,pr){const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);return f=>pl+(Date.parse(f)-t0)/(t1-t0)*(c.width-pl-pr)}
 function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=46,pr=14,pt=24,pb=26;x.clearRect(0,0,W,H);
-const k=document.querySelector('input[name=serie]:checked').value,val=i=>stats[i][k];
+const sel=document.querySelector('input[name=serie]:checked').value,series=sel==='ambas'?['tmax','tmed']:[sel],k=series[0],val=i=>stats[i][k];
 const vis=visibles.filter(i=>val(i)!==null),X=ejeX(c,pl,pr);
-if(vis.length){const vs=vis.map(val);let lo=Math.floor(Math.min(...vs)/20)*20,hi=Math.ceil(Math.max(...vs)/20)*20;if(hi===lo)hi+=20;
+if(vis.length){const vs=vis.flatMap(i=>series.map(s=>stats[i][s]).filter(v=>v!==null));let lo=Math.floor(Math.min(...vs)/20)*20,hi=Math.ceil(Math.max(...vs)/20)*20;if(hi===lo)hi+=20;
 const Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
 x.font='13px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';for(let v=lo;v<=hi;v+=20){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+'°',6,Y(v)+4)}
 const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);
 for(let t=t0;t<=t1;t+=86400000){const d=new Date(t);if(d.getUTCDate()===1||d.getUTCDate()===15){const xx=X(d.toISOString().slice(0,10));x.fillStyle='#999';x.fillText(d.toISOString().slice(5,10),xx-14,H-8);x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,H-pb);x.stroke()}}
-[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=vis.filter(i=>ESC[i].tipo===tp);x.strokeStyle=cl;x.globalAlpha=.45;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(val(i));n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.globalAlpha=1;
+if(series.includes('tmed'))[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=vis.filter(i=>ESC[i].tipo===tp&&stats[i].tmed!==null);x.strokeStyle=cl;x.setLineDash([5,4]);x.globalAlpha=.6;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(stats[i].tmed);n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.setLineDash([]);ii.forEach(i=>{x.fillStyle=cl;x.fillRect(X(ESC[i].fecha)-3,Y(stats[i].tmed)-3,6,6)});x.globalAlpha=1});
+if(series.includes('tmax')||series.includes('anom'))[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=vis.filter(i=>ESC[i].tipo===tp);x.strokeStyle=cl;x.globalAlpha=.45;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(val(i));n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.globalAlpha=1;
 ii.forEach(i=>{const a=X(ESC[i].fecha),b=Y(val(i)),dud=nubladoDia(stats[i])||nubladaNoche(ESC[i]);x.beginPath();x.arc(a,b,i===cur?7:4.5,0,7);
 if(dud){x.strokeStyle=cl;x.lineWidth=2;x.stroke();x.lineWidth=1}else{x.fillStyle=cl;x.fill()}if(i===cur){x.strokeStyle='#fff';x.stroke()}})});}
-x.font='13px sans-serif';x.fillStyle='#ffb347';x.fillText('● de día',pl+6,15);x.fillStyle='#8ab4ff';x.fillText('● de noche',pl+80,15);x.fillStyle='#ccc';x.fillText('○ punto hueco = probablemente había nubes ese día (el valor no es del suelo)',pl+175,15);
+x.font='13px sans-serif';x.fillStyle='#ffb347';x.fillText('naranjo: de día',pl+6,15);x.fillStyle='#8ab4ff';x.fillText('azul: de noche',pl+115,15);x.fillStyle='#ccc';x.fillText((sel==='tmed'?'':'● línea continua: '+(sel==='anom'?'píxel máximo menos el entorno':'máximo (píxel más caliente)')+'   ')+(series.includes('tmed')?'■ línea cortada: promedio del área   ':'')+'○ hueco: probablemente había nubes',pl+225,15);
 c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b=vis[0],bd=1e9;vis.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined)ir(b)};
 grafNube(pl,pr)}
 function grafNube(pl,pr){const c=$('grafNube'),x=c.getContext('2d'),W=c.width,H=c.height,pt=24,pb=8,h=H-pt-pb,Y=v=>pt+h-v/100*h,X=ejeX(c,pl,pr);x.clearRect(0,0,W,H);
