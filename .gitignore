@@ -1,0 +1,6 @@
+/datos/
+/datos_pc/
+/datos_noche/
+__pycache__/
+.env
+*.shp.xml
