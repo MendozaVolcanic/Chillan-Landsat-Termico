@@ -1,8 +1,10 @@
 """Descarga las pasadas NOCTURNAS de Landsat 8/9 sobre el area (paths 119/120,
 ~03:20 UTC), solo banda 10 y MTL, recortadas a 20 km del crater.
 
-Por que de noche: sin sol, las laderas no se calientan y lo que queda caliente es
-calor propio del volcan; el contraste del crater es mas limpio.
+Por que de noche: sin sol, lo que queda caliente es calor propio del volcan, y el
+infrarrojo de onda corta solo ve fuentes muy calientes (sin luz reflejada). En la
+banda termica la ganancia de contraste es chica sobre entorno nevado: ver
+scripts/contraste_dia_noche.py.
 De noche USGS solo procesa nivel 1 (sin producto de temperatura de superficie),
 asi que la banda 10 se convierte a temperatura de BRILLO: L = ML*DN + AL ;
 T = K2 / ln(K1/L + 1). Este script baja solo la banda 10; el MTL de cada escena
