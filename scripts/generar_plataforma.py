@@ -169,6 +169,41 @@ def noche(tr, n, area):
     return [r for _, r in regs.values()]
 
 
+LAVA_UMBRAL_C = 15.0   # exceso sobre la mediana de la ventana, de noche
+LAVA_MIN_NOCHES = 2
+
+
+def zona_lava(regs, tr, n):
+    """Zona con anomalia termica nocturna persistente, como poligono WGS84.
+
+    Por que de noche: sin sol, una celda solo queda mucho mas caliente que su
+    entorno si tiene calor propio. Se resta la mediana de la ventana de 10 km
+    (el fondo frio de esa noche) y se cuenta en cuantas noches cada celda supera
+    el umbral. Pedir 2 noches descarta un valor aislado.
+    Control: en las noches tranquilas de septiembre el criterio da 0 celdas.
+    El pixel nativo de la banda 10 es de 100 m: el contorno sale mas ancho que la
+    lava real. Es la zona termicamente anomala, no un mapeo del flujo.
+    """
+    from rasterio.features import shapes
+    from shapely.geometry import shape as a_geom
+    from shapely.ops import unary_union
+    cuenta = np.zeros((n, n), int)
+    por_noche = {}
+    for r in regs:
+        if r["tipo"] != "noche":
+            continue
+        t = np.frombuffer(base64.b64decode(r["temp"]), "<i2").reshape(n, n).astype(float)
+        t[t == -32768] = np.nan
+        t /= 10
+        sobre = (t - np.nanmedian(t)) > LAVA_UMBRAL_C
+        cuenta += sobre
+        por_noche[r["fecha"]] = int(sobre.sum())
+    m = (cuenta >= LAVA_MIN_NOCHES).astype("uint8")
+    geoms = [a_geom(g) for g, v in shapes(m, mask=m == 1, transform=tr) if v == 1]
+    poli = gpd.GeoSeries([unary_union(geoms)], crs=DST).to_crs(4326)
+    return json.loads(poli.to_json()), int(m.sum()), por_noche
+
+
 def main():
     area = gpd.read_file(RAIZ / "shape" / "area.shp")
     tr, n, bounds = grilla(area)
@@ -181,7 +216,11 @@ def main():
     regs.append(dia(next((RAIZ / "datos").glob("LC08_L2SP_233085_20261110_*")), tr, n, desde_tar=True))
     regs += noche(tr, n, area)
     regs.sort(key=lambda r: (r["fecha"], r["tipo"]))
+    lava, celdas_lava, por_noche = zona_lava(regs, tr, n)
+    print("zona de lava:", celdas_lava, "celdas; celdas sobre umbral por noche:", por_noche)
     out = {"ancho": n, "alto": n, "bounds": bounds, "area": json.loads(area.to_crs(4326).to_json()),
+           "lava": lava, "lava_criterio": {"umbral_c": LAVA_UMBRAL_C, "min_noches": LAVA_MIN_NOCHES,
+                                           "celdas": celdas_lava, "por_noche": por_noche},
            "generado": __import__("datetime").date.today().isoformat(), "escenas": regs}
     (DOCS / "datos.json").write_text(json.dumps(out), encoding="utf-8")
     for r in regs:
