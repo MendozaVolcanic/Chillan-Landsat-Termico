@@ -29,7 +29,7 @@ Cada hallazgo se comprobó antes de corregirlo. Las correcciones se verificaron 
 | A19 | 1 | El título decía «a diciembre» y los datos terminan el 28-nov | Corregido. |
 | A20 | 1 | El orden pondría el día antes que la noche de la misma fecha | Corregido: la noche (03 UTC) va antes que el día (14 UTC). |
 | A21 | 1 | El CSV no decía sobre qué área se calculó | Corregido. El CSV trae una cabecera con el área, el número de celdas, el GeoJSON y la fecha de los datos. |
-| A22 | 1 | Un tercero no puede regenerar `datos.json` y no hay pruebas | Pendiente en parte. Las nocturnas necesitan credencial de USGS (gratuita) y la del 10-nov sale de un tar del equipo. Los scripts del revisor en `instrumentos/` sirven como pruebas de regresión para las diurnas. |
+| A22 | 1 | Un tercero no puede regenerar `datos.json` y no hay pruebas | Pruebas: resuelto el 2-dic con `tests/` (19 pruebas pytest con clics reales y paridad numérica contra Python; línea base roja: 13 fallan en la versión vieja). Regenerar sigue necesitando la credencial gratuita de USGS para las nocturnas. |
 | A23 | 1 | El nombre de escena de Planetary Computer no trae la fecha de procesamiento | No se cambia: es el identificador que usa Planetary Computer. El tar original sí la trae. |
 | A24 | 1 | Las nocturnas van en fecha UTC; en hora de Chile son la noche anterior (SOSPECHA) | Aclarado en «Limitaciones». |
-| A25 | 1 | USGS publica QA_PIXEL nocturno (utilidad sin medir, SOSPECHA) | Pendiente. No se midió si esa máscara sirve de noche, así que no se usa. Mientras tanto, el fondo y la anomalía cumplen esa función. |
+| A25 | 1 | USGS publica QA_PIXEL nocturno (utilidad sin medir, SOSPECHA) | Medido el 2-dic: no sirve. En las 35 escenas nocturnas todas las celdas válidas valen 0 (confianza de nube «no asignada»). La nubosidad nocturna se estima con el gradiente de temperatura con la altitud (`auditoria/nubes_noche/`). |
