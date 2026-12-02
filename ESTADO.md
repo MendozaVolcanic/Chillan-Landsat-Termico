@@ -13,6 +13,7 @@
 - **Se corrigió una afirmación falsa:** «no hubo actividad hasta el 3-oct». 5 de esas 9 noches estaban nubladas, así que el inicio quedó entre el 17-sep y el 10-oct.
 - Evolución de la zona caliente noche a noche: 4 celdas el 10-oct, 134 el 18-oct y 228 el 27-nov. La ficha de cada noche lo muestra.
 - La tabla marca las noches nubladas. La página abre en la última pasada despejada.
+- Después (`32a4bb9`, `be241a2`): las referencias a la sección nocturna son enlaces; los títulos, la ficha y la tabla dicen el área elegida; la temperatura de brillo se define junto al gráfico. La descarga tiene un selector de qué pasadas bajar (todas, día, noche, despejadas, la tabla o la fecha seleccionada), con el conteo y una nota de las columnas.
 
 **Pendientes:**
 1. Hacia el 10-dic, nivel 2 del 26-nov y versión T2 del 28-nov. Al regenerar, correr `python -m pytest tests -q`.
