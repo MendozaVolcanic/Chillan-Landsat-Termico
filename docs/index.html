@@ -98,8 +98,8 @@ code{background:#222;padding:0 3px}
 <label><input type="radio" name="serie" value="tmax">Solo el máximo (píxel más caliente)</label>
 <label><input type="radio" name="serie" value="tmed">Solo el promedio del área</label>
 <label><input type="radio" name="serie" value="anom">Cuánto más caliente que el entorno el píxel máximo (recomendado para comparar fechas)</label></div>
-<canvas id="graf" class="g" width="1400" height="240" style="height:240px"></canvas>
-<div class="nota" style="font-size:13px">Los puntos azules (noche) son temperatura de brillo sin corregir: compáralos entre sí, no con los naranjos (día). Para seguir la actividad, la opción «cuánto más caliente que el entorno» es la más comparable entre fechas. Haz clic en un punto para ver esa fecha en el mapa.</div>
+<div class="nota" style="font-size:13px;margin-bottom:6px"><b>Qué es cada punto.</b> El satélite mide la radiación térmica de día y de noche. <span class="dia">De día</span>, USGS la convierte en temperatura de superficie, corregida por la atmósfera y por el tipo de superficie. <span class="noche">De noche</span> USGS no hace esa corrección, así que aquí se muestra la <b>temperatura de brillo</b>: la medición del satélite pasada a grados sin corregir, que no es exactamente la temperatura del suelo (ver «Por qué las imágenes de noche son distintas»). Sirve para comparar noches entre sí y para ver si el cráter está caliente, pero no para comparar grados con el día. Cuando hay nubes sobre el cráter, el satélite mide el tope de la nube (a menudo bajo 0 °C) y no el suelo: esas pasadas no tienen temperatura del cráter y van en la franja «nubes» de abajo, sin unirlas a la curva. Una pasada en esa franja no significa que la actividad paró. Para seguir la actividad, la opción «cuánto más caliente que el entorno» es la más comparable entre fechas. Haz clic en un punto para ver esa fecha en el mapa.</div>
+<canvas id="graf" class="g" width="1400" height="260" style="height:260px"></canvas>
 <h2>Nubes sobre el área, en cada pasada de día</h2>
 <canvas id="grafNube" class="g" width="1400" height="150" style="height:150px"></canvas>
 
@@ -217,19 +217,24 @@ $('tb').innerHTML=visibles.length?'':'<tr><td colspan="15" style="text-align:lef
 $('tb').innerHTML+=visibles.map(i=>{const e=ESC[i],s=stats[i];return`<tr data-i="${i}" class="${i===cur?'sel':''}"><td>${e.fecha}</td><td class="${e.tipo}">${e.tipo==='dia'?'día':'noche'} ${e.hora}</td><td><span class="chip ${e.origen}">${ORIG[e.origen]}</span></td><td>${f1(s.tmax)}</td><td>${s.inc===null?'':s.inc.toFixed(1)}</td><td>${f1(s.tmed)}</td><td>${e.fondo.toFixed(1)}</td><td>${f1(s.anom)}</td><td>${barra(s.nube)}</td><td>${pcT(s.borde)}</td><td>${pcT(s.cirro)}</td><td>${pcT(s.sombra)}</td><td>${pcT(s.nieve)}</td><td>${s.sat===null?'':s.sat}</td><td>${e.nube_escena===undefined?'':e.nube_escena+'%'}</td></tr>`}).join('');
 [...$('tb').children].forEach(r=>r.onclick=()=>{ir(+r.dataset.i);window.scrollTo({top:0,behavior:'smooth'})})}
 function ejeX(c,pl,pr){const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);return f=>pl+(Date.parse(f)-t0)/(t1-t0)*(c.width-pl-pr)}
-function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=46,pr=14,pt=24,pb=26;x.clearRect(0,0,W,H);
+function graf(){const c=$('graf'),x=c.getContext('2d'),W=c.width,H=c.height,pl=46,pr=14,pt=24,pb=26,franja=26;x.clearRect(0,0,W,H);
 const sel=document.querySelector('input[name=serie]:checked').value,series=sel==='ambas'?['tmax','tmed']:[sel],k=series[0],val=i=>stats[i][k];
 const vis=visibles.filter(i=>val(i)!==null),X=ejeX(c,pl,pr);
-if(vis.length){const vs=vis.flatMap(i=>series.map(s=>stats[i][s]).filter(v=>v!==null));let lo=Math.floor(Math.min(...vs)/20)*20,hi=Math.ceil(Math.max(...vs)/20)*20;if(hi===lo)hi+=20;
-const Y=v=>pt+(hi-v)/(hi-lo)*(H-pt-pb);
+// una pasada con nubes no tiene temperatura del suelo: no se une a la curva ni define la escala
+const dud=i=>nubladoDia(stats[i])||nubladaNoche(ESC[i]),ok=vis.filter(i=>!dud(i)),malas=vis.filter(dud);
+const yb=H-pb-franja;
+if(ok.length){const vs=ok.flatMap(i=>series.map(s=>stats[i][s]).filter(v=>v!==null));let lo=Math.floor(Math.min(...vs)/20)*20,hi=Math.ceil(Math.max(...vs)/20)*20;if(hi===lo)hi+=20;
+const Y=v=>pt+(hi-v)/(hi-lo)*(yb-pt-6);
 x.font='13px sans-serif';x.strokeStyle='#2c2c2c';x.fillStyle='#999';for(let v=lo;v<=hi;v+=20){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v+'°',6,Y(v)+4)}
-const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);
+if(series.includes('tmed'))[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=ok.filter(i=>ESC[i].tipo===tp&&stats[i].tmed!==null);x.strokeStyle=cl;x.setLineDash([5,4]);x.globalAlpha=.6;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(stats[i].tmed);n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.setLineDash([]);ii.forEach(i=>{x.fillStyle=cl;x.fillRect(X(ESC[i].fecha)-3,Y(stats[i].tmed)-3,6,6)});x.globalAlpha=1});
+if(series.includes('tmax')||series.includes('anom'))[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=ok.filter(i=>ESC[i].tipo===tp);x.strokeStyle=cl;x.globalAlpha=.45;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(val(i));n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.globalAlpha=1;
+ii.forEach(i=>{x.beginPath();x.arc(X(ESC[i].fecha),Y(val(i)),i===cur?7:4.5,0,7);x.fillStyle=cl;x.fill();if(i===cur){x.strokeStyle='#fff';x.stroke()}})})}
+// franja de las pasadas con nubes
+x.fillStyle='#1d1d1d';x.fillRect(pl,yb,W-pl-pr,franja);x.fillStyle='#999';x.font='12px sans-serif';x.fillText('nubes',6,yb+17);
+malas.forEach(i=>{const cl=ESC[i].tipo==='dia'?'#ffb347':'#8ab4ff';x.beginPath();x.arc(X(ESC[i].fecha),yb+franja/2,i===cur?7:5,0,7);x.strokeStyle=cl;x.lineWidth=2;x.stroke();x.lineWidth=1;if(i===cur){x.strokeStyle='#fff';x.stroke()}});
+const t0=Date.parse(ESC[0].fecha),t1=Date.parse(ESC[ESC.length-1].fecha);x.strokeStyle='#2c2c2c';x.font='13px sans-serif';
 for(let t=t0;t<=t1;t+=86400000){const d=new Date(t);if(d.getUTCDate()===1||d.getUTCDate()===15){const xx=X(d.toISOString().slice(0,10));x.fillStyle='#999';x.fillText(d.toISOString().slice(5,10),xx-14,H-8);x.beginPath();x.moveTo(xx,pt);x.lineTo(xx,H-pb);x.stroke()}}
-if(series.includes('tmed'))[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=vis.filter(i=>ESC[i].tipo===tp&&stats[i].tmed!==null);x.strokeStyle=cl;x.setLineDash([5,4]);x.globalAlpha=.6;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(stats[i].tmed);n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.setLineDash([]);ii.forEach(i=>{x.fillStyle=cl;x.fillRect(X(ESC[i].fecha)-3,Y(stats[i].tmed)-3,6,6)});x.globalAlpha=1});
-if(series.includes('tmax')||series.includes('anom'))[['dia','#ffb347'],['noche','#8ab4ff']].forEach(([tp,cl])=>{const ii=vis.filter(i=>ESC[i].tipo===tp);x.strokeStyle=cl;x.globalAlpha=.45;x.beginPath();ii.forEach((i,n)=>{const a=X(ESC[i].fecha),b=Y(val(i));n?x.lineTo(a,b):x.moveTo(a,b)});x.stroke();x.globalAlpha=1;
-ii.forEach(i=>{const a=X(ESC[i].fecha),b=Y(val(i)),dud=nubladoDia(stats[i])||nubladaNoche(ESC[i]);x.beginPath();x.arc(a,b,i===cur?7:4.5,0,7);
-if(dud){x.strokeStyle=cl;x.lineWidth=2;x.stroke();x.lineWidth=1}else{x.fillStyle=cl;x.fill()}if(i===cur){x.strokeStyle='#fff';x.stroke()}})});}
-x.font='13px sans-serif';x.fillStyle='#ffb347';x.fillText('naranjo: de día',pl+6,15);x.fillStyle='#8ab4ff';x.fillText('azul: de noche',pl+115,15);x.fillStyle='#ccc';x.fillText((sel==='tmed'?'':'● línea continua: '+(sel==='anom'?'píxel máximo menos el entorno':'máximo (píxel más caliente)')+'   ')+(series.includes('tmed')?'■ línea cortada: promedio del área   ':'')+'○ hueco: probablemente había nubes',pl+225,15);
+x.font='13px sans-serif';x.fillStyle='#ffb347';x.fillText('naranjo: de día',pl+6,15);x.fillStyle='#8ab4ff';x.fillText('azul: de noche',pl+115,15);x.fillStyle='#ccc';x.fillText((sel==='tmed'?'':'● línea continua: '+(sel==='anom'?'píxel máximo menos el entorno':'máximo (píxel más caliente)')+'   ')+(series.includes('tmed')?'■ línea cortada: promedio del área   ':'')+'○ franja de abajo: pasadas con nubes, sin temperatura del suelo',pl+225,15);
 c.onclick=ev=>{const r=c.getBoundingClientRect(),fx=(ev.clientX-r.left)/r.width*W;let b=vis[0],bd=1e9;vis.forEach(i=>{const d_=Math.abs(X(ESC[i].fecha)-fx);if(d_<bd){bd=d_;b=i}});if(b!==undefined){ir(b);window.scrollTo({top:0,behavior:'smooth'})}};
 grafNube(pl,pr)}
 function grafNube(pl,pr){const c=$('grafNube'),x=c.getContext('2d'),W=c.width,H=c.height,pt=24,pb=8,h=H-pt-pb,Y=v=>pt+h-v/100*h,X=ejeX(c,pl,pr);x.clearRect(0,0,W,H);
