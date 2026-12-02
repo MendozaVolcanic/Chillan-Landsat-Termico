@@ -109,8 +109,10 @@ code{background:#222;padding:0 3px}
 <div class="fila"><label><input type="checkbox" id="nubConValor" checked>Mostrar las pasadas con nubes con su valor (círculo hueco, sin unir a la curva). Desmarcada, van a una franja aparte, sin valor.</label></div>
 <div class="nota" style="font-size:13px;margin-bottom:6px"><b>Qué es cada punto.</b> El satélite mide la radiación térmica de día y de noche. <span class="dia">De día</span>, USGS la convierte en temperatura de superficie, corregida por la atmósfera y por el tipo de superficie. <span class="noche">De noche</span> USGS no hace esa corrección, así que aquí se muestra la <a href="#brillo"><b>temperatura de brillo</b></a>: la temperatura que tendría la superficie si irradiara como un emisor ideal (que entrega la máxima radiación posible a su temperatura) y si no hubiera aire entre ella y el satélite. La roca y la nieve irradian algo menos que ese ideal, y el aire absorbe parte de la radiación y suma la suya, así que no es exactamente la temperatura del suelo; pero se calcula igual todas las noches, y por eso sirve para compararlas entre sí (ver <a href="#noche">«Por qué las imágenes de noche son distintas»</a>). Sirve para comparar noches entre sí y para ver si el cráter está caliente, pero no para comparar grados con el día. Cuando hay nubes sobre el cráter, el satélite mide el tope de la nube (a menudo bajo 0 °C) y no el suelo: esas pasadas no tienen temperatura del cráter y se dibujan como círculo hueco, con su valor pero sin unirlas a la curva (o en una franja aparte, si desmarcas la casilla de abajo). Con nube delgada el valor queda atenuado, como el 18-nov; con nube densa es el tope de la nube. Una pasada con nubes no significa que la actividad paró. Para seguir la actividad, la opción «cuánto más caliente que el entorno» es la más comparable entre fechas: sin actividad (septiembre, cielo despejado) el máximo quedó entre 8 y 19 °C sobre el entorno; con actividad, entre 54 y 95 °C. Si pasan más de 16 días sin una pasada válida, la línea se corta: entre medio no hay medición. Haz clic en un punto para ver esa fecha en el mapa.</div>
 <canvas id="graf" class="g" width="1400" height="260" style="height:260px"></canvas>
+<div class="fila" style="justify-content:flex-end;margin-top:4px"><button id="bajarGraf">Descargar el gráfico (PNG)</button></div>
 <h2>Nubes sobre el área: <span class="nomArea"></span>, en cada pasada de día</h2>
 <canvas id="grafNube" class="g" width="1400" height="150" style="height:150px"></canvas>
+<div class="fila" style="justify-content:flex-end;margin-top:4px"><button id="bajarGrafNube">Descargar el gráfico de nubes (PNG)</button></div>
 
 <h2>Tabla de todas las pasadas (área: <span class="nomArea"></span>)</h2>
 <div class="nota" style="font-size:13px;margin-bottom:6px">Las filas en gris son pasadas con nubes (las mismas que el gráfico dibuja huecas): su valor no es del suelo.</div>
@@ -343,7 +345,14 @@ $('verNube').onchange=()=>{pintar();ficha()};
 document.querySelectorAll('#tmin,#tmax').forEach(x=>x.onchange=()=>{$('escAuto').checked=false;pintar()});
 $('escAuto').onchange=pintar;
 document.querySelectorAll('input[name=serie]').forEach(x=>x.onchange=graf);
-$('nubConValor').onchange=graf;$('nubOcultar').onchange=graf;$('juntos').onchange=graf;
+$('nubConValor').onchange=graf;
+// PNG del grafico: fondo oscuro (el canvas no lo tiene), titulo con el area y la opcion elegida, y fuente
+function bajarPng(id,titulo,nombre){const c=$(id),m=40,o=document.createElement('canvas');o.width=c.width;o.height=c.height+m+22;const x=o.getContext('2d');
+x.fillStyle='#151515';x.fillRect(0,0,o.width,o.height);x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText(titulo,12,24);
+x.drawImage(c,0,m);x.fillStyle='#999';x.font='12px sans-serif';x.fillText('Landsat 8/9, USGS. De día: temperatura de superficie (nivel 2); de noche: temperatura de brillo (nivel 1, sin corregir). '+location.href.split('#')[0],12,o.height-7);
+const a=document.createElement('a');a.href=o.toDataURL('image/png');a.download=nombre;a.click()}
+$('bajarGraf').onclick=()=>{const op=document.querySelector('input[name=serie]:checked').parentElement.textContent.trim();bajarPng('graf',`Nevados de Chillán, ${op}. Área: ${NOM_AREA[areaActual()]}, ${celdas.length} celdas de 30 m`,`chillan_grafico_${areaActual()}_${document.querySelector('input[name=serie]:checked').value}.png`)};
+$('bajarGrafNube').onclick=()=>bajarPng('grafNube',`Nevados de Chillán, nubes sobre el área (${NOM_AREA[areaActual()]}), pasadas de día`,`chillan_nubes_${areaActual()}.png`);$('nubOcultar').onchange=graf;$('juntos').onchange=graf;
 $('sinNube').onchange=calcular;
 $('op').oninput=()=>capa&&capa.setOpacity(+$('op').value);
 document.querySelectorAll('.filtro').forEach(x=>x.onchange=()=>{tabla();galeria();$('sl').max=Math.max(0,visibles.length-1);if(!visibles.includes(cur)&&visibles.length)cur=visibles[0];ir(cur);contarBajar()});
