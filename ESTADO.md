@@ -1,6 +1,75 @@
 # Estado del proyecto (traspaso)
 
-## 2026-12-02, sesión 2, cuarta parte: pruebas nuevas y segunda revisión de comprensión
+## 0. Cierre de la sesión 2 (2026-12-06)
+
+Estado fijado sin trabajo en vuelo: `main` en `7d8ac54`, igual al remoto; sin tareas ni procesos corriendo. 29 commits desde `ef7d158` (traspaso de la sesión 1).
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Visor publicado | Terminado | https://mendozavolcanic.github.io/Chillan-Landsat-Termico/ ; Pages compilado desde `e97cea0` (el último commit solo toca ESTADO.md) |
+| Sección «Por qué las imágenes de noche son distintas», con fuentes leídas | Terminado | LSDS-1619 v6 sec. 3.2; LSDS-1574 sec. 5.3; usgs.gov niveles y FAQ; Blackett 2014 |
+| Noches nubladas por enfriamiento con la altura (campo `gradiente_altitud`) | Terminado | `auditoria/nubes_noche/`; verificación por dos caminos, diferencia 0,04 °C/km |
+| Días con nubes: celda más caliente marcada y nube ≥ 25 % del área; `REVISION_VISUAL` manda (7 y 15-sep despejados, 18-nov nube) | Terminado | `docs/index.html`, función `nubladoDia` |
+| Gráfico: pasadas con nubes huecas y sin unir; línea cortada tras 16 días sin dato; opciones día y noche juntos / ocultar nubes; fechas cada 5 días; leyenda con símbolos; descarga PNG | Terminado | commits `31b6e63` a `e97cea0` |
+| Descarga de datos con selector de pasadas (8 opciones) y columnas de nubes y tipo de temperatura | Terminado | `tests/test_8_descarga_enlaces_ancho.py` |
+| Pruebas de regresión | 27 de 27 verdes | `python -m pytest tests -q`, unos 3 minutos; rojo documentado en `tests/LINEA_BASE_ROJA*.txt` |
+| Cuatro auditorías: valores, uso, comprensión 1 y 2 | Hechas; 13 hallazgos menores de la segunda revisión pendientes | `auditoria/`, lista en el bloque «cuarta parte» |
+| Pasada de día del 26-nov (nivel 2) y noche del 28-nov en T2 | Esperando a USGS | catálogo M2M revisado el 2-dic: 26-nov solo L1TP RT, 3 % de nubes |
+| Descarga automática de pasadas nuevas | No hecha | se encargó a la sesión 3 (ver f) |
+
+### b. Decisiones que espera el dueño
+
+| # | Pregunta | Opciones | Recomendación |
+|---|---|---|---|
+| 1 | ¿El visor entra en el ámbito de la Resolución CPLT N°372 (transparencia algorítmica)? Clasifica noches como nubladas para apoyar la vigilancia y está público. | a) sí, hacer su ficha publicable; b) no, es un estudio puntual | **a)**: si queda con actualización automática deja de ser estudio puntual y la regla del CLAUDE.md («desplegado y público = en producción») lo incluye. |
+| 2 | «Tiene muchos saltos» (pregunta del 2-dic): ¿se refería a los cortes de la línea? | a) mantener el corte tras 16 días sin dato; b) unir siempre | **a)**: entre el 18-sep y el 9-oct no hay medición; unir dibuja un calentamiento que nadie midió. |
+| 3 | Umbral de nube sobre el área para un día hueco (25 %) | a) mantener y sumar fechas a `REVISION_VISUAL` a medida que se revisen; b) otro umbral | **a)**: la máscara de USGS falla sobre el volcán nevado; la revisión a ojo es la fuente de verdad. |
+
+### c. Lo aprendido
+
+- **(Workspace, reglas de auditoría)** Una auditoría de valores y una de uso no ven si la página comunica: hacen falta un eje de **comprensión** (un revisor que intente responder las preguntas del usuario final solo con la página) y, sobre todo, el **uso del dueño**. Cada defecto grave de esta sesión lo encontró Nicolás usando la página. Destino: memoria `feedback_auditoria_incluye_uso.md` (actualizada en este cierre).
+- **(Proyecto)** Una curva que une datos inválidos con válidos produce una conclusión falsa aunque cada punto esté bien calculado: noches nubladas parecían apagones.
+- **(Proyecto)** La máscara de nubes de USGS (CFMask) se equivoca sobre este volcán nevado (marca nube el 7-sep sin nube visible) y su versión nocturna viene vacía. Ningún umbral separó el 7-sep del 18-nov: la revisión a ojo manda.
+- **(Proyecto)** Una afirmación «obvia» de teledetección (de noche el cráter resalta más en la banda térmica) resultó falsa en estos datos: medir sobre el producto antes de escribirla.
+- **(Workspace)** Antes de commitear salidas de herramientas en un repo público, buscar rutas locales (`git grep "C:.Users" HEAD`).
+- **(Workspace)** Una comparación de imágenes tiene que usar la zona común: `comun.dif` daba 1,0 por una diferencia de 2 px de alto.
+
+### d. Problemas abiertos e hipótesis
+
+- CONFIRMADO: el nivel 2 del 26-nov no estaba publicado el 2-dic. El 10-nov tardó dos semanas de RT a nivel 2. SOSPECHA: saldrá hacia el 10-dic (es una estimación por analogía).
+- CONFIRMADO: la noche del 28-nov es versión RT (preliminar) de USGS.
+- SOSPECHA: una inversión térmica en una noche despejada aplanaría el gradiente y se marcaría como nublada; no medido.
+- SOSPECHA: el 4 y el 20-nov fueron nube delgada (la onda corta ve brillo en el cráter).
+- SOSPECHA: brillo al norte del cráter el 27-nov, fuera del área; sin investigar.
+- CONFIRMADO: una corrida de pytest dio «1 error» transitorio y la siguiente pasó entera; causa no investigada.
+- No verificado: el CSV «para Excel» no se abrió en un Excel real.
+
+### e. Cerrado, no rehacer
+
+- Por qué no hay nivel 2 de noche: confirmado en LSDS-1619 v6 sec. 3.2 punto 6 (NDVI y NDSI de bandas reflectivas).
+- El QA_PIXEL nocturno no sirve: todas las celdas válidas valen 0 en las 35 escenas (`auditoria/nubes_noche/`).
+- Contraste día y noche en la banda térmica: dispersión del entorno 1,8 °C de día y 3,2 °C de noche, sin celdas con nube (`scripts/contraste_dia_noche.py`). La ventaja de la noche está en la onda corta.
+- Elegir el área del cráter no elimina los valores bajo cero: 14 de 16 son nubes y 2 noches frías antes de la actividad.
+- U01 a U27, C01 a C18 y D01 a D17 (parcial) respondidos en `auditoria/*/RESPUESTA*.md`.
+- Limpieza (6-dic): borrados `datos_noche_extra/` y el temporal de la sesión; se conservan `datos/`, `datos_pc/`, `datos_noche/`.
+
+### f. Prompt para la próxima sesión
+
+```text
+Proyecto Chillan-Landsat-Termico (C:\Users\nmend\OneDrive\Escritorio\claude\Automatizacion web\Automatizacion web\Chillan-Landsat-Termico, repo MendozaVolcanic/Chillan-Landsat-Termico, rama main, visor https://mendozavolcanic.github.io/Chillan-Landsat-Termico/). Usa /retomar: lee ESTADO.md (bloque «0. Cierre de la sesión 2») y comprueba contra el código y el remoto antes de creerle.
+
+Objetivo: que el visor se actualice solo cuando USGS publique pasadas nuevas sobre el cráter (día: nivel 2, path 233 row 085; noche: nivel 1, paths 119 y 120), sin que Nicolás tenga que pedirlo.
+1. Revisa ahora el catálogo USGS M2M (token en ..\Landsat-v1\.env; cliente en ..\Landsat-v1\landsat_downloader.py): ¿salió el nivel 2 del 26-nov? ¿el 28-nov pasó a T2? Si sí, bájalos (scripts/descargar_pc.py o descargar_bandas_m2m.py, descargar_noche.py, descargar_mtl_noche.py), regenera con scripts/generar_plataforma.py, corre python -m pytest tests -q, commitea, sube y verifica en el sitio.
+2. Diseña la automatización. Opciones: GitHub Actions programado (necesita el token M2M como secret: antes, fila en REGISTRO_CREDENCIALES.md §2; y los datos crudos no están en git, así que el flujo tendría que bajar solo ventanas recortadas) o una tarea programada local. Elige con argumento, implementa, y prueba un ciclo completo. Ojo: un secret ausente en Actions se lee como string vacío, no como error (detector de pipelines zombie del CLAUDE.md global).
+3. Al integrar pasadas nuevas: nubes de día con nubladoDia y REVISION_VISUAL (pide a Nicolás revisar a ojo las nuevas en color real); noches con gradiente_altitud (> -5 °C/km = nublada); la escena RT se reemplaza por la T2 cuando exista.
+4. Decisiones abiertas del dueño en la tabla b del traspaso (CPLT, cortes de línea, umbral).
+Reglas: español de Chile sin voseo ni guiones largos; rutas absolutas; commit por cambio y push verificado; nada de rutas locales en el repo público; pruebas en verde antes de publicar.
+```
+
+
+## 0-prev. 2026-12-02, sesión 2, cuarta parte: pruebas nuevas y segunda revisión de comprensión (histórico)
 
 **Verificado:** 27 de 27 pruebas (19 previas y 8 nuevas para los defectos que encontró Nicolás usando la página). Cada prueba nueva dio rojo contra la versión con su defecto (`tests/LINEA_BASE_ROJA_2.txt`). Una corrida dio «1 error» transitorio y la siguiente pasó entera: vigilar si se repite.
 
