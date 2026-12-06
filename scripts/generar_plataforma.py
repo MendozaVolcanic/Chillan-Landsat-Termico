@@ -61,6 +61,11 @@ EQUIPO = {"2026-09-23", "2026-10-01", "2026-10-09", "2026-10-17", "2026-10-25",
           "2026-11-02", "2026-11-10", "2026-11-18"}
 
 
+def definitiva(escena):
+    """1 si la escena es version definitiva de USGS (T1 o T2), 0 si es preliminar (RT)."""
+    return 0 if escena.endswith("_RT") else 1
+
+
 def coef(mtl, clave):
     return float(re.search(rf"{clave}\s*=\s*([-+\d.eE]+)", mtl).group(1))
 
@@ -178,13 +183,14 @@ def noche(tr, n, area):
              "K1": coef(mtl, "K1_CONSTANT_BAND_10"), "K2": coef(mtl, "K2_CONSTANT_BAND_10")}
         t = a_grilla(d / "lwir11.tif", tr, n, fn=temp_brillo(k))
         validos = np.isfinite(t).mean()
-        # filas 158 y 159 se traslapan: por fecha, la que cubre mas de la ventana
-        if fecha in regs and regs[fecha][0] >= validos:
+        # filas 158 y 159 se traslapan: por fecha, la version definitiva (T1/T2) antes que la
+        # preliminar (RT), y entre iguales la que cubre mas de la ventana
+        if fecha in regs and regs[fecha][0] >= (definitiva(d.name), validos):
             continue
         hora = re.search(r'SCENE_CENTER_TIME = "(\d\d:\d\d)', mtl).group(1)
         r = registro_base(fecha, hora, "Landsat " + d.name[3], "noche", "descargada_noche",
                           "L1 temperatura de brillo", d.name, t, tr)
-        regs[fecha] = (validos, r, d, mtl)
+        regs[fecha] = ((definitiva(d.name), validos), r, d, mtl)
     out = []
     for _, r, d, mtl in regs.values():
         if (d / "swir22.tif").exists():
@@ -254,6 +260,30 @@ def zona_lava(regs, tr, n):
     return json.loads(poli.to_json()), int(m.sum()), por_noche
 
 
+def sumar_previas(regs):
+    """Junta lo recien calculado con las pasadas ya publicadas en docs/datos.json.
+
+    Por que: los datos crudos (datos_pc/, datos_noche/) viven solo en el computador y
+    no en git, y la actualizacion automatica corre en GitHub Actions bajando solo las
+    pasadas nuevas. datos.json guarda todo lo que el visor usa de cada pasada
+    (temperatura, mascara, imagenes en docs/img/), asi que sirve de memoria: una pasada
+    publicada se conserva aunque sus crudos no esten aqui. Si una fecha esta en los dos
+    lados gana la version definitiva (T2 reemplaza a RT) y, entre iguales, la recien
+    calculada. Asi correr el generador en el computador no borra lo que integro
+    Actions, ni al reves.
+    """
+    previo = DOCS / "datos.json"
+    if not previo.exists():
+        return regs
+    nuevos = {(r["fecha"], r["tipo"]): r for r in regs}
+    for p in json.loads(previo.read_text(encoding="utf-8"))["escenas"]:
+        k = (p["fecha"], p["tipo"])
+        if k not in nuevos or definitiva(p["escena"]) > definitiva(nuevos[k]["escena"]):
+            p.pop("gradiente_altitud", None)  # se recalcula con el resto
+            nuevos[k] = p
+    return list(nuevos.values())
+
+
 def main():
     area = gpd.read_file(RAIZ / "shape" / "area.shp")
     tr, n, bounds = grilla(area)
@@ -264,6 +294,7 @@ def main():
             continue  # anterior a septiembre
         regs.append(dia(d, tr, n))
     regs += noche(tr, n, area)
+    regs = sumar_previas(regs)
     regs.sort(key=lambda r: (r["fecha"], r["tipo"] == "dia"))  # noche (03 UTC) antes que dia (14 UTC), A20
     gradiente_altitud(regs, tr, n)
     lava, celdas_lava, por_noche = zona_lava(regs, tr, n)
