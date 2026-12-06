@@ -5,3 +5,4 @@ __pycache__/
 .env
 *.shp.xml
 /datos_noche_extra/
+.pytest_cache/

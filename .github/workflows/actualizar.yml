@@ -1,0 +1,149 @@
+name: Actualizar pasadas Landsat
+
+# Revisa cada dia el catalogo USGS M2M y agrega al visor las pasadas nuevas de
+# Landsat 8/9 sobre el crater de Nevados de Chillan (scripts/actualizar.py).
+# Los datos crudos no estan en git: docs/datos.json es la memoria de lo publicado
+# y aqui se baja solo lo nuevo, recortado a 20 km del crater.
+#
+# Falla en voz alta (y abre un issue) si:
+#   - faltan los secrets USGS_USERNAME o USGS_M2M_TOKEN (un secret ausente llega
+#     como texto vacio: sin este control el flujo saldria verde sin revisar nada);
+#   - USGS no entrega una banda, o una pasada bajada no queda en datos.json;
+#   - las pruebas de regresion del visor no pasan (no se publica nada);
+#   - el sitio publicado no muestra las pasadas nuevas tras el despliegue.
+# Una corrida verde y corta es normal: significa "revise y no habia nada nuevo".
+
+on:
+  schedule:
+    - cron: "30 13 * * *"   # todos los dias 13:30 UTC (10:30 en Chile continental, horario de verano)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pages: write
+
+concurrency:
+  group: actualizar-pasadas
+  cancel-in-progress: false
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Exigir credenciales USGS (sin ellas no se revisa nada)
+        env:
+          USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
+          USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
+        run: |
+          if [ -z "${USGS_USERNAME}" ] || [ -z "${USGS_M2M_TOKEN}" ]; then
+            echo "::error::Faltan los secrets USGS_USERNAME o USGS_M2M_TOKEN (llegan vacios). Cargarlos en Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Instalar dependencias
+        run: pip install -r requirements.txt
+
+      - name: Revisar el catalogo e integrar lo nuevo
+        env:
+          USGS_USERNAME: ${{ secrets.USGS_USERNAME }}
+          USGS_M2M_TOKEN: ${{ secrets.USGS_M2M_TOKEN }}
+          RESUMEN_ACTUALIZACION: ${{ runner.temp }}/resumen.json
+        run: python -I scripts/actualizar.py
+
+      - name: Hay cambios?
+        id: cambios
+        run: |
+          git add docs scripts/escenas_omitidas.json 2>/dev/null || git add docs
+          if git diff --cached --quiet; then
+            echo "hay=no" >> "$GITHUB_OUTPUT"
+            echo "Sin pasadas nuevas: no se publica nada." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "hay=si" >> "$GITHUB_OUTPUT"
+            git diff --cached --stat
+          fi
+
+      - name: Pruebas de regresion del visor (antes de publicar)
+        if: steps.cambios.outputs.hay == 'si'
+        run: |
+          python -m playwright install --with-deps chromium
+          # una corrida local dio una vez un error transitorio (ESTADO.md, 2-dic): se repiten solo las que fallaron
+          python -m pytest tests -q || python -m pytest tests -q --lf
+
+      - name: Commit y push
+        if: steps.cambios.outputs.hay == 'si'
+        id: push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          FECHAS=$(python -c "import json,sys; r=json.load(open(sys.argv[1],encoding='utf-8')); print(', '.join(sorted({x['fecha']+' '+x['tipo'] for x in r['nuevas']+r['reemplazadas']})))" "${{ runner.temp }}/resumen.json")
+          git commit -m "Datos: pasadas nuevas de Landsat (${FECHAS})" -m "Integradas por el flujo Actualizar pasadas Landsat (scripts/actualizar.py)."
+          for i in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && break
+            sleep 15
+          done
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Verificar el sitio publicado
+        if: steps.cambios.outputs.hay == 'si'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ steps.push.outputs.sha }}
+        run: |
+          # un push hecho con GITHUB_TOKEN puede no disparar la compilacion de Pages: se pide explicita
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" >/dev/null || true
+          for i in $(seq 1 40); do
+            B=$(gh api "repos/${GITHUB_REPOSITORY}/pages/builds/latest" --jq '.status + " " + .commit')
+            echo "pages: ${B}"
+            [ "${B}" = "built ${SHA}" ] && break
+            sleep 20
+          done
+          [ "${B}" = "built ${SHA}" ] || { echo "::error::Pages no compilo ${SHA}"; exit 1; }
+          python - "${{ runner.temp }}/resumen.json" <<'EOF'
+          import json, sys, time, urllib.request
+          r = json.load(open(sys.argv[1], encoding="utf-8"))
+          esperadas = {x["escena"] for x in r["nuevas"] + r["reemplazadas"]}
+          for intento in range(20):
+              url = f"https://mendozavolcanic.github.io/Chillan-Landsat-Termico/datos.json?v={time.time()}"
+              publicadas = {e["escena"] for e in json.load(urllib.request.urlopen(url, timeout=60))["escenas"]}
+              if esperadas <= publicadas:
+                  print("sitio publicado al dia:", sorted(esperadas))
+                  break
+              time.sleep(30)
+          else:
+              sys.exit(f"el sitio publicado no muestra {sorted(esperadas - publicadas)}")
+          EOF
+
+      - name: Avisar a Nicolas que revisar
+        if: steps.cambios.outputs.hay == 'si'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python -c "import json,sys; open('aviso.md','w',encoding='utf-8').write(json.load(open(sys.argv[1],encoding='utf-8'))['aviso'])" "${{ runner.temp }}/resumen.json"
+          cat aviso.md >> "$GITHUB_STEP_SUMMARY"
+          gh label create pasadas-nuevas --color 0E8A16 --description "Pasadas nuevas integradas al visor" 2>/dev/null || true
+          gh issue create --title "Pasadas nuevas en el visor ($(date -u +%Y-%m-%d))" --label pasadas-nuevas --body-file aviso.md
+
+      - name: Avisar la falla
+        if: failure()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          TITULO="Falla la actualizacion automatica del visor"
+          gh label create cron-failure --color B60205 --description "Flujo desatendido que fallo" 2>/dev/null || true
+          NUM=$(gh issue list --state open --label cron-failure --json number,title --jq "[.[] | select(.title == \"${TITULO}\")][0].number // empty")
+          printf '%s\n\n%s\n\n%s\n' "La corrida ${RUN_URL} termino en falla; el visor no se actualizo." \
+            "Causas tipicas: secrets USGS vacios o token M2M vencido, API de USGS caida, una banda que USGS no entrego, pruebas de regresion en rojo, o Pages que no compilo." \
+            "_Aviso automatico. Cerrar el issue cuando se resuelva._" > falla.md
+          if [ -n "${NUM}" ]; then gh issue comment "${NUM}" --body-file falla.md; else gh issue create --title "${TITULO}" --label cron-failure --body-file falla.md; fi
