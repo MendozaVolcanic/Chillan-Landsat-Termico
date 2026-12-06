@@ -12,12 +12,12 @@ El recalculo reproduce las reglas de la pagina, no su codigo:
 import base64
 import json
 import math
+import urllib.request
 from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 import pytest
 
-from conftest import DOCS
 
 R = 6378137.0
 MAX_LAT = 85.0511287798
@@ -105,8 +105,10 @@ COLS = {'tmax': 3, 'tmed': 5, 'anom': 7, 'nube': 8, 'borde': 9, 'cirro': 10, 'so
 
 
 @pytest.fixture(scope='module')
-def esperado():
-    return recalcular(json.load(open(DOCS / 'datos.json', encoding='utf-8')))
+def esperado(url_visor):
+    # el datos.json del mismo sitio que se prueba (con VISOR_DIR o URL_VISOR no es el de docs/)
+    with urllib.request.urlopen(url_visor + 'datos.json', timeout=60) as r:
+        return recalcular(json.load(r))
 
 
 def test_tabla_del_navegador_igual_al_recalculo_python(pagina, esperado):
@@ -127,9 +129,10 @@ def test_tabla_del_navegador_igual_al_recalculo_python(pagina, esperado):
     assert not distintas, f'{len(distintas)} valores distintos:\n' + '\n'.join(distintas)
 
 
-def test_control_el_recalculo_detecta_un_error_a_proposito(esperado):
+def test_control_el_recalculo_detecta_un_error_a_proposito(esperado, url_visor):
     """Linea base roja del instrumento: si la mascara se corre una columna, la comparacion debe fallar."""
-    D = json.load(open(DOCS / 'datos.json', encoding='utf-8'))
+    with urllib.request.urlopen(url_visor + 'datos.json', timeout=60) as r:
+        D = json.load(r)
     for f in D['area']['features']:
         g = f['geometry']
         polys = [g['coordinates']] if g['type'] == 'Polygon' else g['coordinates']

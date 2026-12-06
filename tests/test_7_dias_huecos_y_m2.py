@@ -23,7 +23,10 @@ def test_dias_huecos_exactos_con_el_poligono_del_equipo(pagina):
     assert pagina.locator('input[name=area][value=enviada]').is_checked(), 'no parte con el poligono del equipo'
     huecos = pagina.evaluate("() => ESC.map((e, i) => [e, i]).filter(([e, i]) => e.tipo === 'dia' && nubladoDia(stats[i])).map(([e]) => e.fecha)")
     print('dias huecos:', huecos)
-    assert huecos == HUECOS, f'dias huecos {huecos}, se esperaban {HUECOS}'
+    # HUECOS se reviso con las pasadas hasta el 28-nov; las que agrega la actualizacion automatica
+    # no tienen veredicto fijado aqui (las revisa Nicolas a ojo, ver REVISION_VISUAL)
+    revisados = [f for f in huecos if f <= '2026-11-28']
+    assert revisados == HUECOS, f'dias huecos {revisados}, se esperaban {HUECOS}'
     ir_fila(pagina, '2026-09-07')
     ficha = pagina.inner_text('#ficha')
     print(ficha)

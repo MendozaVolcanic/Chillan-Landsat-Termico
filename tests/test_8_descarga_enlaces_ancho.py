@@ -4,8 +4,9 @@ Defecto 3: la descarga bajaba solo las filas visibles en la tabla, sin decirlo. 
 #queBajar elige que pasadas van al archivo y #cuantasBajar dice cuantas.
 Instrumento: se ocultan las noches de la tabla con su casilla (clic real), y para cada opcion se elige
 en el selector, se descarga con #bajarCsv y con #bajarExcel y se cuentan las filas de datos del
-archivo. Con las noches ocultas, «todas» tiene que traer 33; si la descarga vuelve a seguir a la tabla,
-trae 10. Ademas el contador y las fechas del archivo deben coincidir con la opcion.
+archivo. Con las noches ocultas, «todas» tiene que traer todas las pasadas de datos.json (33 el 6-dic-2026);
+si la descarga vuelve a seguir a la tabla, trae solo las de dia. Los conteos se leen de datos.json del
+mismo sitio probado, porque la actualizacion automatica agrega pasadas. Ademas el contador y las fechas del archivo deben coincidir con la opcion.
 
 Defecto 4: las referencias a «Por que las imagenes de noche son distintas» no eran enlaces.
 Instrumento: clic real en cada enlace a #noche y en el enlace a #brillo de la ficha nocturna; el
@@ -14,7 +15,9 @@ destino debe existir y quedar arriba de la ventana. Sin enlaces, no hay nada que
 Defecto 6: los textos .nota tenian ancho maximo de 1150 px. Instrumento: en una ventana de 1920 px se
 mide el ancho de cada .nota visible de #abajo; con el tope vuelto, ninguna pasa de 1150.
 """
+import json
 import re
+import urllib.request
 
 import pytest
 
@@ -45,14 +48,17 @@ def filas_archivo(page, boton):
     return [m.groups() for m in (FECHA.match(l) for l in txt.splitlines()) if m]
 
 
-def test_selector_de_descarga_trae_lo_que_dice(pagina):
+def test_selector_de_descarga_trae_lo_que_dice(pagina, url_visor):
     assert pagina.locator('#queBajar').count() == 1, 'no existe el selector #queBajar'
     pagina.locator('.filtro[value=noche]').uncheck()  # tabla solo con dias
     pagina.wait_for_timeout(400)
-    assert pagina.locator('#tb tr').count() == 10
-    fijos = {'todas': 33, 'dia': 10, 'noche': 23, 'tabla': 10, 'actual': 1}
+    with urllib.request.urlopen(url_visor + 'datos.json', timeout=60) as r:
+        tipos = [e['tipo'] for e in json.load(r)['escenas']]
+    n_dia, n_todas = tipos.count('dia'), len(tipos)
+    assert pagina.locator('#tb tr').count() == n_dia
+    fijos = {'todas': n_todas, 'dia': n_dia, 'noche': n_todas - n_dia, 'tabla': n_dia, 'actual': 1}
     nub = pagina.evaluate("() => ESC.filter((e, i) => nubladoDia(stats[i]) || nubladaNoche(e)).length")
-    fijos['despejadas'] = 33 - nub
+    fijos['despejadas'] = n_todas - nub
     for op in OPCIONES:
         pagina.select_option('#queBajar', op)
         pagina.wait_for_timeout(200)
