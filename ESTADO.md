@@ -27,6 +27,8 @@
 - **D24:** explicaciones solo en texto emergente.
 - **D25:** encabezado del archivo.
 
+**Limpieza (6-dic):** se borró `datos_noche_extra/` (24 MB: QA_PIXEL nocturno vacío y banda 11, que el visor no usa; se baja de nuevo con `python -I scripts/nubes_noche.py bajar`) y el temporal de la sesión (401 MB, ya resguardado en `auditoria/` y `tests/`). Se conservan `datos/`, `datos_pc/` y `datos_noche/`, necesarios para regenerar cuando salga el 26-nov.
+
 **Umbrales que son juicio, no medición:** nube ≥ 25 % del área para un día hueco; corte de línea a los 16 días; noche nublada si el terreno se enfría menos de 5 °C/km (este sí se midió, con 23 noches).
 
 ## 2026-12-02, sesión 2, tercera parte: comprensión (histórico)
