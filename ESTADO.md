@@ -1,6 +1,61 @@
 # Estado del proyecto (traspaso)
 
-## 0. Cierre de la sesión 2 (2026-12-06)
+## 0. Sesión 3 (2026-12-06): actualización automática
+
+### a. Todo en una pantalla
+
+| Qué | Estado | Evidencia |
+|---|---|---|
+| Catálogo USGS al 6-dic | Revisado | 26-nov: solo L1TP RT, sin nivel 2. 28-nov noche: sigue RT. **Nuevas:** día 4-dic (L2 T1, 94 % de nubes en la escena), noche 5-dic (RT), noche 6-dic (T2, filas 158 y 159) |
+| Pasadas nuevas en el sitio publicado | **No todavía**: las integra la primera corrida con secrets | simuladas en una copia sin crudos: 36 pasadas; 27 de 27 pruebas tras corregir el instrumento (ver c) |
+| Generador que conserva lo publicado (`sumar_previas`) y prefiere T1/T2 sobre RT | Terminado | con los mismos crudos, `datos.json` sale idéntico salvo `generado` (commit `a228a5f`) |
+| `scripts/actualizar.py` y `scripts/m2m.py` (cliente M2M propio) | Terminado | catálogo y 4 escenas bajadas en la simulación; sin token sale con error 1 |
+| Flujo `.github/workflows/actualizar.yml`, diario 13:30 UTC | Subido (`17b3401`) | corrida 47718296694 sin secrets: falla en «Exigir credenciales» y abre el issue n.º 1 |
+| **Secrets `USGS_USERNAME` y `USGS_M2M_TOKEN` en el repo** | **Falta: los carga Nicolás** | el modo automático rechazó que Claude los cargara |
+| Ciclo positivo en Actions (bajar, pruebas en Linux, push, Pages, sitio) | **No probado** | depende de los secrets |
+| Textos del visor que envejecían (33, 23 noches, 216 celdas, «2-dic») | Terminado | calculados de `datos.json` o fechados «hasta el 28-nov» |
+| Pruebas | 27 de 27 en la página real y en la simulada con 36 pasadas | `python -m pytest tests -q` |
+| Registro de credenciales (fila 7b) y mapa del workspace | Actualizados en disco | esos dos archivos no se versionan (ignorados en workspace-guias) |
+
+### b. Decisiones que espera el dueño
+
+Siguen las tres de la sesión 2 (tabla b del bloque 0-prev): ámbito CPLT (recomendación: **sí**, más claro ahora que el visor se actualiza solo y clasifica noches nubladas), cortes de la línea (mantener) y umbral de 25 % (mantener). Nueva:
+
+| # | Pregunta | Recomendación |
+|---|---|---|
+| 4 | Noche del 6-dic: gradiente −4,8 °C/km, la primera que cae en el tramo que separaba despejadas (−5,8 a −9,6) de nubladas (−3,9 a +2,9). La regla la marca nublada. La onda corta no ve nada (0,39 W/m²/sr/µm contra 15 a 32 en las noches activas, y 21,6 el 20-nov con nube delgada). | Dejarla nublada y mirarla junto a las próximas noches: con Landsat solo no se distingue nube espesa de una baja de actividad. Contrastar con otra fuente (OVDAS, MIROVA, VIIRS) antes de leerla como cambio. |
+
+### c. Lo aprendido
+
+- **(Proyecto)** USGS escribe la extensión en mayúsculas en el `entityId` de las descargas (`..._MTL_TXT`): por eso el MTL de nivel 2 «no siempre se emparejaba» (comentario de `descargar_bandas_m2m.py`). Se compara sin distinguir mayúsculas.
+- **(Proyecto)** `datos.json` contiene todo lo que el visor usa de cada pasada: sirve de memoria para un flujo sin crudos, y la regeneración incremental da lo mismo que la completa.
+- **(Proyecto)** Tres pruebas tenían conteos o listas fijas; con datos que crecen, una prueba tiene que leer lo esperado del mismo sitio que prueba. Las pruebas atraparon el problema antes de publicar: es la razón de correrlas en el flujo.
+- **(Workspace)** `python -I` ignora `PYTHONIOENCODING`: un script que imprime «−» o «°» en Windows tiene que hacer `sys.stdout.reconfigure(encoding="utf-8")`.
+
+### d. Problemas abiertos
+
+- CONFIRMADO: sin secrets el flujo falla cada día y comenta en el issue n.º 1 (no abre uno por día).
+- No verificado: que las pruebas Playwright pasen en Linux y que el push con `GITHUB_TOKEN` compile Pages (el flujo pide la compilación explícita por si acaso).
+- No verificado con un caso real: el reemplazo de una RT por su T2 (la regla está probada en el generador; el primer caso será la noche del 28-nov o la del 5-dic).
+- `scripts/escenas_omitidas.json` se crea solo si una escena del catálogo viene vacía en la ventana; no ocurrió.
+
+### e. Cómo cerrar lo que falta (Nicolás)
+
+1. Cargar los dos secrets (comandos en el mensaje final de la sesión 3; el valor no aparece en pantalla).
+2. GitHub, pestaña Actions, «Actualizar pasadas Landsat», «Run workflow». Debe integrar 4, 5 y 6-dic, pasar las pruebas, publicar y abrir el issue «Pasadas nuevas en el visor».
+3. Cerrar el issue n.º 1.
+
+### f. Prompt para la próxima sesión
+
+```text
+Proyecto Chillan-Landsat-Termico (repo MendozaVolcanic/Chillan-Landsat-Termico, visor https://mendozavolcanic.github.io/Chillan-Landsat-Termico/). Usa /retomar: lee ESTADO.md bloque «0. Sesión 3».
+1. Comprueba que el flujo «Actualizar pasadas Landsat» corrió verde con secrets (gh run list --workflow actualizar.yml) y que integró 4, 5 y 6-dic; si no, diagnostica con el log.
+2. Revisa los issues «Pasadas nuevas en el visor»: fechas de día a revisar a ojo (sumar a REVISION_VISUAL lo que Nicolás diga).
+3. Cuando USGS publique el nivel 2 del 26-nov y la T2 del 28-nov, confirma que el flujo los integró y reemplazó la RT.
+4. Decisiones abiertas: tabla b (CPLT, cortes, umbral, noche del 6-dic).
+```
+
+## 0-prev. Cierre de la sesión 2 (2026-12-06, histórico)
 
 Estado fijado sin trabajo en vuelo: `main` en `7d8ac54`, igual al remoto; sin tareas ni procesos corriendo. 29 commits desde `ef7d158` (traspaso de la sesión 1).
 
@@ -58,7 +113,7 @@ Estado fijado sin trabajo en vuelo: `main` en `7d8ac54`, igual al remoto; sin ta
 ### f. Prompt para la próxima sesión
 
 ```text
-Proyecto Chillan-Landsat-Termico (C:\Users\nmend\OneDrive\Escritorio\claude\Automatizacion web\Automatizacion web\Chillan-Landsat-Termico, repo MendozaVolcanic/Chillan-Landsat-Termico, rama main, visor https://mendozavolcanic.github.io/Chillan-Landsat-Termico/). Usa /retomar: lee ESTADO.md (bloque «0. Cierre de la sesión 2») y comprueba contra el código y el remoto antes de creerle.
+Proyecto Chillan-Landsat-Termico (carpeta del proyecto en el computador de Nicolás, repo MendozaVolcanic/Chillan-Landsat-Termico, rama main, visor https://mendozavolcanic.github.io/Chillan-Landsat-Termico/). Usa /retomar: lee ESTADO.md (bloque «0. Cierre de la sesión 2») y comprueba contra el código y el remoto antes de creerle.
 
 Objetivo: que el visor se actualice solo cuando USGS publique pasadas nuevas sobre el cráter (día: nivel 2, path 233 row 085; noche: nivel 1, paths 119 y 120), sin que Nicolás tenga que pedirlo.
 1. Revisa ahora el catálogo USGS M2M (token en ..\Landsat-v1\.env; cliente en ..\Landsat-v1\landsat_downloader.py): ¿salió el nivel 2 del 26-nov? ¿el 28-nov pasó a T2? Si sí, bájalos (scripts/descargar_pc.py o descargar_bandas_m2m.py, descargar_noche.py, descargar_mtl_noche.py), regenera con scripts/generar_plataforma.py, corre python -m pytest tests -q, commitea, sube y verifica en el sitio.
