@@ -7,12 +7,12 @@
 | Qué | Estado | Evidencia |
 |---|---|---|
 | Catálogo USGS al 6-dic | Revisado | 26-nov: solo L1TP RT, sin nivel 2. 28-nov noche: sigue RT. **Nuevas:** día 4-dic (L2 T1, 94 % de nubes en la escena), noche 5-dic (RT), noche 6-dic (T2, filas 158 y 159) |
-| Pasadas nuevas en el sitio publicado | **No todavía**: las integra la primera corrida con secrets | simuladas en una copia sin crudos: 36 pasadas; 27 de 27 pruebas tras corregir el instrumento (ver c) |
+| Pasadas nuevas en el sitio publicado | **Integradas** por el flujo: 4-dic día, 5-dic noche (RT), 6-dic noche; 36 pasadas | commit `2cbc4b5` del bot; sitio publicado con 36; issue n.º 2 con lo que hay que revisar a ojo |
 | Generador que conserva lo publicado (`sumar_previas`) y prefiere T1/T2 sobre RT | Terminado | con los mismos crudos, `datos.json` sale idéntico salvo `generado` (commit `a228a5f`) |
 | `scripts/actualizar.py` y `scripts/m2m.py` (cliente M2M propio) | Terminado | catálogo y 4 escenas bajadas en la simulación; sin token sale con error 1 |
 | Flujo `.github/workflows/actualizar.yml`, diario 13:30 UTC | Subido (`17b3401`) | corrida 47718296694 sin secrets: falla en «Exigir credenciales» y abre el issue n.º 1 |
-| **Secrets `USGS_USERNAME` y `USGS_M2M_TOKEN` en el repo** | **Falta: los carga Nicolás** | el modo automático rechazó que Claude los cargara |
-| Ciclo positivo en Actions (bajar, pruebas en Linux, push, Pages, sitio) | **No probado** | depende de los secrets |
+| Secrets `USGS_USERNAME` y `USGS_M2M_TOKEN` en el repo | Cargados el 2026-12-07 00:08 UTC (Claude, con autorización de Nicolás) | `gh secret list` |
+| Ciclo positivo en Actions (bajar, pruebas en Linux, push, Pages, sitio) | **Probado** | corrida 47720456540 verde: 27 de 27 pruebas en Linux, Pages compilado, sitio comprobado, issue n.º 2 abierto. Su `datos.json` es idéntico celda a celda al de la simulación local; solo difieren `bounds`, `area` y `lava` en 3 nanómetros (redondeo de PROJ en Linux) |
 | Textos del visor que envejecían (33, 23 noches, 216 celdas, «2-dic») | Terminado | calculados de `datos.json` o fechados «hasta el 28-nov» |
 | Pruebas | 27 de 27 en la página real y en la simulada con 36 pasadas | `python -m pytest tests -q` |
 | Registro de credenciales (fila 7b) y mapa del workspace | Actualizados en disco | esos dos archivos no se versionan (ignorados en workspace-guias) |
@@ -34,22 +34,21 @@ Siguen las tres de la sesión 2 (tabla b del bloque 0-prev): ámbito CPLT (recom
 
 ### d. Problemas abiertos
 
-- CONFIRMADO: sin secrets el flujo falla cada día y comenta en el issue n.º 1 (no abre uno por día).
-- No verificado: que las pruebas Playwright pasen en Linux y que el push con `GITHUB_TOKEN` compile Pages (el flujo pide la compilación explícita por si acaso).
+- CONFIRMADO: sin secrets el flujo falla en voz alta (corrida 47718296694, issue n.º 1, ya cerrado).
+- CONFIRMADO: el ciclo completo funciona en Actions (corrida 47720456540).
 - No verificado con un caso real: el reemplazo de una RT por su T2 (la regla está probada en el generador; el primer caso será la noche del 28-nov o la del 5-dic).
 - `scripts/escenas_omitidas.json` se crea solo si una escena del catálogo viene vacía en la ventana; no ocurrió.
 
-### e. Cómo cerrar lo que falta (Nicolás)
+### e. Qué le toca a Nicolás
 
-1. Cargar los dos secrets (comandos en el mensaje final de la sesión 3; el valor no aparece en pantalla).
-2. GitHub, pestaña Actions, «Actualizar pasadas Landsat», «Run workflow». Debe integrar 4, 5 y 6-dic, pasar las pruebas, publicar y abrir el issue «Pasadas nuevas en el visor».
-3. Cerrar el issue n.º 1.
+1. Issue n.º 2: mirar el 4-dic en «Color real» y la noche del 6-dic (tramo dudoso).
+2. Si rota el token M2M, actualizar los secrets de Landsat-v1 **y** de este repo (`REGISTRO_CREDENCIALES.md` fila 7b).
 
 ### f. Prompt para la próxima sesión
 
 ```text
 Proyecto Chillan-Landsat-Termico (repo MendozaVolcanic/Chillan-Landsat-Termico, visor https://mendozavolcanic.github.io/Chillan-Landsat-Termico/). Usa /retomar: lee ESTADO.md bloque «0. Sesión 3».
-1. Comprueba que el flujo «Actualizar pasadas Landsat» corrió verde con secrets (gh run list --workflow actualizar.yml) y que integró 4, 5 y 6-dic; si no, diagnostica con el log.
+1. Comprueba que el flujo diario «Actualizar pasadas Landsat» sigue verde (gh run list --workflow actualizar.yml) y que no hay issue «Falla la actualizacion» abierto.
 2. Revisa los issues «Pasadas nuevas en el visor»: fechas de día a revisar a ojo (sumar a REVISION_VISUAL lo que Nicolás diga).
 3. Cuando USGS publique el nivel 2 del 26-nov y la T2 del 28-nov, confirma que el flujo los integró y reemplazó la RT.
 4. Decisiones abiertas: tabla b (CPLT, cortes, umbral, noche del 6-dic).
