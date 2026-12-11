@@ -158,7 +158,7 @@ Reglas: español de Chile sin voseo ni guiones largos; rutas absolutas; commit p
 
 **Verificado en el sitio publicado** (commit `e219a42`): 19 de 19 pruebas contra el sitio público. El gráfico se revisó en una captura.
 
-**Origen:** Nicolás preguntó por qué había noches con temperaturas altas y otras con «huecos bajo 0», si de noche no se calculaba temperatura. Dos auditorías (valores y uso) no habían visto esa confusión. Un revisor sin contexto usó la página como geólogo (`auditoria/comprension_2026-12-02/`, 18 hallazgos, 17 corregidos).
+**Origen:** al usar la página surgió la duda de por qué había noches con temperaturas altas y otras con valores bajo 0, si de noche no se calculaba temperatura. Dos auditorías (valores y uso) no habían visto esa confusión. Un revisor sin contexto usó la página como geólogo (`auditoria/comprension_2026-12-02/`, 18 hallazgos, 17 corregidos).
 
 **Hecho:**
 - **El gráfico no une las pasadas con nubes a la curva.** Van en una franja «nubes» al pie, sin valor. Antes la curva caía a −20 o −35 °C y parecía que la actividad se apagaba.

@@ -1,6 +1,6 @@
 # Respuesta a la revisión de comprensión (2-dic-2026)
 
-Origen: Nicolás preguntó por qué había noches con temperaturas altas y otras con «huecos bajo 0», si de noche no se calculaba temperatura. Las dos auditorías anteriores (valores y uso) no vieron esa confusión. Un revisor sin contexto usó la página como geólogo, intentando responder cuatro preguntas (`INFORME_COMPRENSION.md`). Lo corregido se verificó con `python -m pytest tests -q` (19 de 19) y con clics sobre las fichas.
+Origen: al usar la página surgió la duda de por qué había noches con temperaturas altas y otras con valores bajo 0, si de noche no se calculaba temperatura. Las dos auditorías anteriores (valores y uso) no vieron esa confusión. Un revisor sin contexto usó la página como geólogo, intentando responder cuatro preguntas (`INFORME_COMPRENSION.md`). Lo corregido se verificó con `python -m pytest tests -q` (19 de 19) y con clics sobre las fichas.
 
 | ID | Gravedad | Qué se hizo |
 |---|---|---|
@@ -23,4 +23,4 @@ Origen: Nicolás preguntó por qué había noches con temperaturas altas y otras
 | C17 | 2 | Junto a la escala por fecha: un mismo color no es la misma temperatura en dos fechas. |
 | C18 | 2 | El CSV trae la columna `dia_maximo_en_nube`. |
 
-También se reescribió «¿Por qué hay valores bajo cero?», a partir de la pregunta de Nicolás sobre si elegir el área lo arreglaba. Con el polígono del cráter, el máximo queda bajo cero en 16 pasadas. En 14 hay nubes, y ahí elegir el área no ayuda, porque la nube tapa el cráter. Las otras 2 son noches despejadas del 8 y 9-sep, con el cráter frío antes de la actividad. La columna «Entorno» no depende del área.
+También se reescribió «¿Por qué hay valores bajo cero?», a partir de la duda de si elegir el área lo arreglaba. Con el polígono del cráter, el máximo queda bajo cero en 16 pasadas. En 14 hay nubes, y ahí elegir el área no ayuda, porque la nube tapa el cráter. Las otras 2 son noches despejadas del 8 y 9-sep, con el cráter frío antes de la actividad. La columna «Entorno» no depende del área.
